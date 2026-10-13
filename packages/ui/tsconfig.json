@@ -1,0 +1,10 @@
+{
+  "extends": "@medistore/config/tsconfig/nextjs.json",
+  "compilerOptions": {
+    "incremental": false,
+    "paths": {
+      "@medistore/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

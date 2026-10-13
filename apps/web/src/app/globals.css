@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@medistore/ui/globals.css";
+
+/* Tailwind only scans this app by default; include the shared components. */
+@source "../../../../packages/ui/src";

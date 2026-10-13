@@ -1,0 +1,13 @@
+node_modules
+dist
+.next
+.turbo
+coverage
+*.tsbuildinfo
+next-env.d.ts
+generated
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

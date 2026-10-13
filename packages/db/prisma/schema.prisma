@@ -1,0 +1,209 @@
+// MediStore v2 schema. Models land phase by phase (see the plan's "Data model" section).
+// Money is always stored as Int minor units (paisa).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Auth (Better Auth core + admin plugin) ──────────────────────────────────
+
+enum Role {
+  customer
+  seller
+  pharmacist
+  admin
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          Role      @default(customer)
+  banned        Boolean?  @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  sellerProfile SellerProfile?
+  products      Product[]
+
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String   @unique
+  ipAddress      String?
+  userAgent      String?
+  impersonatedBy String?
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ─── Sellers ─────────────────────────────────────────────────────────────────
+
+enum SellerStatus {
+  pending
+  approved
+  rejected
+}
+
+// A customer applies to sell; an admin approval flips their role to `seller`.
+model SellerProfile {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  userId     String       @unique
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shopName   String       @db.VarChar(120)
+  licenseNo  String       @db.VarChar(60)
+  phone      String?      @db.VarChar(30)
+  status     SellerStatus @default(pending)
+  reviewedAt DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([status])
+  @@map("seller_profile")
+}
+
+// ─── Catalog ─────────────────────────────────────────────────────────────────
+
+model Category {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  name      String     @db.VarChar(80)
+  slug      String     @unique @db.VarChar(100)
+  icon      String?    @db.VarChar(60)
+  parentId  String?    @db.Uuid
+  // Deleting a category that still has children or products is refused.
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  Category[] @relation("CategoryTree")
+  products  Product[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([parentId])
+  @@map("category")
+}
+
+enum DosageForm {
+  tablet
+  capsule
+  syrup
+  suspension
+  injection
+  cream
+  ointment
+  gel
+  drops
+  inhaler
+  powder
+  sachet
+  suppository
+  solution
+  spray
+  device
+  other
+}
+
+model Product {
+  id                   String         @id @default(uuid(7)) @db.Uuid
+  slug                 String         @unique @db.VarChar(200)
+  name                 String         @db.VarChar(160)
+  genericName          String         @db.VarChar(160)
+  strength             String?        @db.VarChar(60)
+  dosageForm           DosageForm
+  manufacturer         String         @db.VarChar(120)
+  description          String         @db.Text
+  requiresPrescription Boolean        @default(false)
+  priceMinor           Int
+  salePriceMinor       Int?
+  stock                Int            @default(0)
+  isActive             Boolean        @default(true)
+  sellerId             String
+  seller               User           @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  categoryId           String         @db.Uuid
+  category             Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images               ProductImage[]
+  // Generated column (see the catalog migration); never written by the app.
+  search               Unsupported("tsvector")? @default(dbgenerated())
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  @@index([categoryId])
+  @@index([sellerId])
+  @@index([isActive, createdAt])
+  @@index([search], type: Gin)
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "product_name_trgm_idx")
+  @@map("product")
+}
+
+model ProductImage {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  productId String   @db.Uuid
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  // Object key in the public bucket.
+  key       String   @db.VarChar(300)
+  alt       String?  @db.VarChar(200)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId, position])
+  @@map("product_image")
+}
+
+// ─── Site ────────────────────────────────────────────────────────────────────
+
+// Key/value store for site-wide settings (kept from v1).
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

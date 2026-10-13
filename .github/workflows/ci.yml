@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Placeholder config: the OpenAPI emitter boots the app (no services needed).
+      # API e2e tests start their own Postgres with Testcontainers (Docker is on the runner).
+      - run: cp .env.example .env
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Generated API client is up to date
+        run: |
+          pnpm api:client
+          git diff --exit-code -- packages/api-client
