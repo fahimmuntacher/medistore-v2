@@ -3,15 +3,21 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
 import { LoggerModule } from "nestjs-pino";
 import { ZodSerializerInterceptor, ZodValidationPipe } from "nestjs-zod";
+import { AddressesModule } from "./addresses/addresses.module";
 import { BetterAuthModule } from "./auth/auth";
+import { CartModule } from "./cart/cart.module";
 import { CategoriesModule } from "./categories/categories.module";
 import { PrismaExceptionFilter } from "./common/prisma-exception.filter";
 import { Env, validateEnv } from "./config/env";
+import { DashboardModule } from "./dashboard/dashboard.module";
 import { HealthModule } from "./health/health.module";
 import { MailModule } from "./mail/mail.module";
+import { OrdersModule } from "./orders/orders.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { ProductsModule } from "./products/products.module";
+import { ReviewsModule } from "./reviews/reviews.module";
 import { SellersModule } from "./sellers/sellers.module";
+import { SiteModule } from "./site/site.module";
 import { StorageModule } from "./storage/storage.module";
 
 @Module({
@@ -40,11 +46,17 @@ import { StorageModule } from "./storage/storage.module";
     PrismaModule,
     MailModule,
     StorageModule,
+    SiteModule,
     BetterAuthModule,
     HealthModule,
     CategoriesModule,
     ProductsModule,
     SellersModule,
+    AddressesModule,
+    CartModule,
+    OrdersModule,
+    ReviewsModule,
+    DashboardModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },

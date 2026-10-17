@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useState } from "react";
+import { CartProvider } from "@/lib/cart";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -20,7 +21,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <NuqsAdapter>
           <TooltipProvider>
-            {children}
+            <CartProvider>{children}</CartProvider>
             <Toaster richColors position="top-right" />
           </TooltipProvider>
         </NuqsAdapter>

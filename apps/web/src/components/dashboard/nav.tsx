@@ -2,7 +2,18 @@
 
 import type { AppRole } from "@medistore/auth/roles";
 import { cn } from "@medistore/ui/lib/utils";
-import { Boxes, LayoutGrid, type LucideIcon, Package, Store } from "lucide-react";
+import {
+  Boxes,
+  ChartColumn,
+  LayoutGrid,
+  type LucideIcon,
+  Menu,
+  Package,
+  Receipt,
+  Settings,
+  Store,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -15,10 +26,19 @@ interface NavItem {
 const NAV: Record<AppRole, NavItem[]> = {
   customer: [],
   pharmacist: [],
-  seller: [{ label: "My products", href: "/dashboard/seller/products", icon: Package }],
+  seller: [
+    { label: "Overview", href: "/dashboard/seller", icon: ChartColumn },
+    { label: "Orders", href: "/dashboard/seller/orders", icon: Receipt },
+    { label: "My products", href: "/dashboard/seller/products", icon: Package },
+  ],
   admin: [
-    { label: "Categories", href: "/dashboard/admin/categories", icon: LayoutGrid },
+    { label: "Overview", href: "/dashboard/admin", icon: ChartColumn },
+    { label: "Orders", href: "/dashboard/admin/orders", icon: Receipt },
+    { label: "Users", href: "/dashboard/admin/users", icon: Users },
     { label: "Seller applications", href: "/dashboard/admin/sellers", icon: Store },
+    { label: "Categories", href: "/dashboard/admin/categories", icon: LayoutGrid },
+    { label: "Menus", href: "/dashboard/admin/menus", icon: Menu },
+    { label: "Settings", href: "/dashboard/admin/settings", icon: Settings },
   ],
 };
 
@@ -27,7 +47,9 @@ export function DashboardNav({ role }: { role: AppRole }) {
   return (
     <nav className="flex gap-1 overflow-x-auto md:flex-col" aria-label="Dashboard">
       {NAV[role].map(({ label, href, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+        // Overview pages are prefixes of every other page in their area: match them exactly.
+        const exact = href === "/dashboard/admin" || href === "/dashboard/seller";
+        const active = pathname === href || (!exact && pathname.startsWith(`${href}/`));
         return (
           <Link
             key={href}

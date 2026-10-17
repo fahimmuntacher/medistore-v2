@@ -31,10 +31,10 @@ export type AppRole = keyof typeof roles;
 
 export const DASHBOARD_HOME: Record<AppRole, string> = {
   customer: "/account",
-  seller: "/dashboard/seller/products",
+  seller: "/dashboard/seller",
   // The prescription review queue arrives in Phase 4.
   pharmacist: "/account",
-  admin: "/dashboard/admin/categories",
+  admin: "/dashboard/admin",
 };
 
 export function isRole(value: unknown): value is AppRole {

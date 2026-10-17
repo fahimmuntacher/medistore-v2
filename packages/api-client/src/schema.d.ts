@@ -4,6 +4,118 @@
  */
 
 export interface paths {
+    "/api/v1/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SiteController_getSettings_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/menus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SiteController_listMenus_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminSiteController_updateSettings_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/menus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminSiteController_createMenu_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/menus/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AdminSiteController_removeMenu_v1"];
+        options?: never;
+        head?: never;
+        patch: operations["AdminSiteController_updateMenu_v1"];
+        trace?: never;
+    };
+    "/api/v1/admin/menus/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminSiteController_addItem_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/menu-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AdminSiteController_removeItem_v1"];
+        options?: never;
+        head?: never;
+        patch: operations["AdminSiteController_updateItem_v1"];
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -212,10 +324,437 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AddressesController_list_v1"];
+        put?: never;
+        post: operations["AddressesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/addresses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AddressesController_update_v1"];
+        post?: never;
+        delete: operations["AddressesController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CartController_get_v1"];
+        put?: never;
+        post?: never;
+        delete: operations["CartController_clear_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CartController_preview_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CartController_merge_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CartController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["CartController_set_v1"];
+        post?: never;
+        delete: operations["CartController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrdersController_list_v1"];
+        put?: never;
+        post: operations["OrdersController_place_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrdersController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{number}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrdersController_cancel_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SellerOrdersController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller/order-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["SellerOrdersController_move_v1"];
+        trace?: never;
+    };
+    "/api/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminOrdersController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminOrdersController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{number}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminOrdersController_cancel_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/order-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminOrdersController_move_v1"];
+        trace?: never;
+    };
+    "/api/v1/products/{slug}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ReviewsController_update_v1"];
+        post?: never;
+        delete: operations["ReviewsController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminDashboardController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SellerDashboardController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        SiteSettingsDto_Output: {
+            siteName: string;
+            tagline: string | null;
+            supportEmail: string | null;
+            supportPhone: string | null;
+            address: string | null;
+            shipping: {
+                flatMinor: number;
+                freeOverMinor: number | null;
+            };
+        };
+        MenuListDto_Output: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** @enum {string} */
+                position: "header" | "footer";
+                sortOrder: number;
+                items: {
+                    /** Format: uuid */
+                    id: string;
+                    label: string;
+                    url: string;
+                    sortOrder: number;
+                    allowedRoles: ("customer" | "seller" | "pharmacist" | "admin")[];
+                }[];
+            }[];
+        };
+        SiteSettingsDto: {
+            siteName: string;
+            tagline: string | null;
+            supportEmail: string | null;
+            supportPhone: string | null;
+            address: string | null;
+            shipping: {
+                flatMinor: number;
+                freeOverMinor: number | null;
+            };
+        };
+        MenuInputDto: {
+            name: string;
+            /** @enum {string} */
+            position: "header" | "footer";
+            /** @default 0 */
+            sortOrder: number;
+        };
+        MenuDto_Output: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            position: "header" | "footer";
+            sortOrder: number;
+            items: {
+                /** Format: uuid */
+                id: string;
+                label: string;
+                url: string;
+                sortOrder: number;
+                allowedRoles: ("customer" | "seller" | "pharmacist" | "admin")[];
+            }[];
+        };
+        UpdateMenuDto: {
+            name?: string;
+            /** @enum {string} */
+            position?: "header" | "footer";
+            sortOrder?: number;
+        };
+        MenuItemInputDto: {
+            label: string;
+            url: string;
+            /** @default 0 */
+            sortOrder: number;
+            /** @default [] */
+            allowedRoles: ("customer" | "seller" | "pharmacist" | "admin")[];
+        };
+        MenuItemDto_Output: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            url: string;
+            sortOrder: number;
+            allowedRoles: ("customer" | "seller" | "pharmacist" | "admin")[];
+        };
+        UpdateMenuItemDto: {
+            label?: string;
+            url?: string;
+            sortOrder?: number;
+            allowedRoles?: ("customer" | "seller" | "pharmacist" | "admin")[];
+        };
         CategoryListDto_Output: {
             items: {
                 /** Format: uuid */
@@ -270,6 +809,7 @@ export interface components {
                 name: string;
                 slug: string;
             };
+            rating: components["schemas"]["RatingSummary_Output"];
         };
         ProductImage_Output: {
             /** Format: uuid */
@@ -278,6 +818,10 @@ export interface components {
             url: string;
             alt: string | null;
             position: number;
+        };
+        RatingSummary_Output: {
+            average: number | null;
+            count: number;
         };
         ProductListDto_Output: {
             items: components["schemas"]["ProductSummary_Output"][];
@@ -293,6 +837,10 @@ export interface components {
             url: string;
             alt: string | null;
             position: number;
+        };
+        RatingSummary: {
+            average: number | null;
+            count: number;
         };
         ProductDetailDto: {
             /** Format: uuid */
@@ -316,6 +864,7 @@ export interface components {
                 name: string;
                 slug: string;
             };
+            rating: components["schemas"]["RatingSummary"];
             description: string;
             images: components["schemas"]["ProductImage"][];
             seller: {
@@ -427,6 +976,349 @@ export interface components {
                 };
             }[];
         };
+        AddressListDto_Output: {
+            items: {
+                recipient: string;
+                phone: string;
+                line1: string;
+                line2: string | null;
+                area: string;
+                city: string;
+                postalCode: string | null;
+                /** Format: uuid */
+                id: string;
+                label: string | null;
+                isDefault: boolean;
+            }[];
+        };
+        AddressInputDto: {
+            label?: string;
+            recipient: string;
+            phone: string;
+            line1: string;
+            line2?: string;
+            area: string;
+            city: string;
+            postalCode?: string | "";
+            /** @default false */
+            isDefault: boolean;
+        };
+        AddressDto_Output: {
+            recipient: string;
+            phone: string;
+            line1: string;
+            line2: string | null;
+            area: string;
+            city: string;
+            postalCode: string | null;
+            /** Format: uuid */
+            id: string;
+            label: string | null;
+            isDefault: boolean;
+        };
+        CartLine_Output: {
+            product: components["schemas"]["ProductSummary_Output"];
+            quantity: number;
+            unitPriceMinor: number;
+            lineTotalMinor: number;
+            issue: ("unavailable" | "out_of_stock" | "insufficient_stock") | null;
+        };
+        OrderTotals_Output: {
+            subtotalMinor: number;
+            discountMinor: number;
+            shippingMinor: number;
+            totalMinor: number;
+        };
+        CartDto_Output: {
+            items: components["schemas"]["CartLine_Output"][];
+            totals: components["schemas"]["OrderTotals_Output"];
+            itemCount: number;
+            canCheckout: boolean;
+            shipping: {
+                flatMinor: number;
+                freeOverMinor: number | null;
+            };
+        };
+        CartLinesDto: {
+            items: {
+                /** Format: uuid */
+                productId: string;
+                quantity: number;
+            }[];
+        };
+        CartLineDto: {
+            /** Format: uuid */
+            productId: string;
+            quantity: number;
+        };
+        SetCartItemDto: {
+            quantity: number;
+        };
+        PlaceOrderDto: {
+            /** Format: uuid */
+            addressId: string;
+            /**
+             * @default cod
+             * @enum {string}
+             */
+            paymentMethod: "cod";
+            note?: string;
+        };
+        OrderAddress: {
+            recipient: string;
+            phone: string;
+            line1: string;
+            line2: string | null;
+            area: string;
+            city: string;
+            postalCode: string | null;
+        };
+        OrderItem: {
+            /** Format: uuid */
+            id: string;
+            productId: string | null;
+            productSlug: string;
+            productName: string;
+            imageUrl: string | null;
+            requiresPrescription: boolean;
+            listPriceMinor: number;
+            unitPriceMinor: number;
+            quantity: number;
+            lineTotalMinor: number;
+            /** @enum {string} */
+            fulfillmentStatus: "pending" | "processing" | "shipped" | "delivered" | "cancelled";
+            seller: {
+                id: string;
+                shopName: string;
+            };
+            review: {
+                /** Format: uuid */
+                id: string;
+                rating: number;
+                comment: string | null;
+            } | null;
+            canReview: boolean;
+        };
+        OrderDto: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: "pending_payment" | "placed" | "awaiting_rx" | "rx_approved" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
+            /** @enum {string} */
+            paymentMethod: "cod" | "sslcommerz" | "stripe";
+            /** @enum {string} */
+            paymentStatus: "unpaid" | "paid" | "refunded" | "failed";
+            subtotalMinor: number;
+            discountMinor: number;
+            shippingMinor: number;
+            totalMinor: number;
+            shippingAddress: components["schemas"]["OrderAddress"];
+            note: string | null;
+            cancelReason: string | null;
+            customer: {
+                id: string;
+                name: string;
+                email: string;
+            };
+            items: components["schemas"]["OrderItem"][];
+            canCancel: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        OrderSummary: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: "pending_payment" | "placed" | "awaiting_rx" | "rx_approved" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
+            /** @enum {string} */
+            paymentMethod: "cod" | "sslcommerz" | "stripe";
+            /** @enum {string} */
+            paymentStatus: "unpaid" | "paid" | "refunded" | "failed";
+            totalMinor: number;
+            itemCount: number;
+            preview: string[];
+            customer: {
+                id: string;
+                name: string;
+                email: string;
+            };
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OrderListDto: {
+            items: components["schemas"]["OrderSummary"][];
+            page: number;
+            limit: number;
+            total: number;
+            totalPages: number;
+        };
+        CancelOrderDto: {
+            reason?: string;
+        };
+        SellerOrderListDto: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                number: string;
+                /** @enum {string} */
+                status: "pending_payment" | "placed" | "awaiting_rx" | "rx_approved" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
+                /** @enum {string} */
+                paymentMethod: "cod" | "sslcommerz" | "stripe";
+                shippingAddress: components["schemas"]["OrderAddress"];
+                note: string | null;
+                customerName: string;
+                items: components["schemas"]["OrderItem"][];
+                sellerTotalMinor: number;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+            page: number;
+            limit: number;
+            total: number;
+            totalPages: number;
+        };
+        UpdateFulfillmentDto: {
+            /** @enum {string} */
+            status: "processing" | "shipped" | "delivered" | "cancelled";
+        };
+        SellerOrderDto: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: "pending_payment" | "placed" | "awaiting_rx" | "rx_approved" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
+            /** @enum {string} */
+            paymentMethod: "cod" | "sslcommerz" | "stripe";
+            shippingAddress: components["schemas"]["OrderAddress"];
+            note: string | null;
+            customerName: string;
+            items: components["schemas"]["OrderItem"][];
+            sellerTotalMinor: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ProductReviewsDto: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                rating: number;
+                comment: string | null;
+                authorName: string;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+            page: number;
+            limit: number;
+            total: number;
+            totalPages: number;
+            summary: {
+                average: number | null;
+                count: number;
+                distribution: number[];
+            };
+        };
+        CreateReviewDto: {
+            /** Format: uuid */
+            orderItemId: string;
+            rating: number;
+            comment?: string;
+        };
+        ReviewDto: {
+            /** Format: uuid */
+            id: string;
+            rating: number;
+            comment: string | null;
+            authorName: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        UpdateReviewDto: {
+            rating: number;
+            comment?: string;
+        };
+        SalesPoint: {
+            date: string;
+            salesMinor: number;
+            orders: number;
+        };
+        TopProduct: {
+            productId: string | null;
+            name: string;
+            slug: string;
+            quantity: number;
+            salesMinor: number;
+        };
+        LowStockProduct: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            stock: number;
+            shopName: string;
+        };
+        AdminOverviewDto: {
+            days: number;
+            totals: {
+                salesMinor: number;
+                orders: number;
+                averageOrderMinor: number;
+                customers: number;
+                sellers: number;
+                activeProducts: number;
+                pendingSellerApplications: number;
+            };
+            salesByDay: components["schemas"]["SalesPoint"][];
+            ordersByStatus: {
+                /** @enum {string} */
+                status: "pending_payment" | "placed" | "awaiting_rx" | "rx_approved" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
+                count: number;
+            }[];
+            topProducts: components["schemas"]["TopProduct"][];
+            lowStock: components["schemas"]["LowStockProduct"][];
+            recentOrders: components["schemas"]["OrderSummary"][];
+        };
+        SalesPoint_Output: {
+            date: string;
+            salesMinor: number;
+            orders: number;
+        };
+        TopProduct_Output: {
+            productId: string | null;
+            name: string;
+            slug: string;
+            quantity: number;
+            salesMinor: number;
+        };
+        LowStockProduct_Output: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            stock: number;
+            shopName: string;
+        };
+        SellerOverviewDto_Output: {
+            days: number;
+            totals: {
+                salesMinor: number;
+                unitsSold: number;
+                orders: number;
+                openItems: number;
+                activeProducts: number;
+                lowStock: number;
+            };
+            salesByDay: components["schemas"]["SalesPoint_Output"][];
+            topProducts: components["schemas"]["TopProduct_Output"][];
+            lowStock: components["schemas"]["LowStockProduct_Output"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -436,6 +1328,203 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    SiteController_getSettings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteSettingsDto_Output"];
+                };
+            };
+        };
+    };
+    SiteController_listMenus_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuListDto_Output"];
+                };
+            };
+        };
+    };
+    AdminSiteController_updateSettings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteSettingsDto_Output"];
+                };
+            };
+        };
+    };
+    AdminSiteController_createMenu_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuDto_Output"];
+                };
+            };
+        };
+    };
+    AdminSiteController_removeMenu_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminSiteController_updateMenu_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMenuDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuDto_Output"];
+                };
+            };
+        };
+    };
+    AdminSiteController_addItem_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuItemInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuItemDto_Output"];
+                };
+            };
+        };
+    };
+    AdminSiteController_removeItem_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminSiteController_updateItem_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMenuItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuItemDto_Output"];
+                };
+            };
+        };
+    };
     HealthController_check: {
         parameters: {
             query?: never;
@@ -933,6 +2022,613 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SellerProfileDto"];
+                };
+            };
+        };
+    };
+    AddressesController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressListDto_Output"];
+                };
+            };
+        };
+    };
+    AddressesController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressDto_Output"];
+                };
+            };
+        };
+    };
+    AddressesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressInputDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressDto_Output"];
+                };
+            };
+        };
+    };
+    AddressesController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CartController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto_Output"];
+                };
+            };
+        };
+    };
+    CartController_clear_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CartController_preview_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartLinesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto_Output"];
+                };
+            };
+        };
+    };
+    CartController_merge_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartLinesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto_Output"];
+                };
+            };
+        };
+    };
+    CartController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartLineDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto_Output"];
+                };
+            };
+        };
+    };
+    CartController_set_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCartItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto_Output"];
+                };
+            };
+        };
+    };
+    CartController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartDto_Output"];
+                };
+            };
+        };
+    };
+    OrdersController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "pending_payment" | "placed" | "awaiting_rx" | "rx_approved" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderListDto"];
+                };
+            };
+        };
+    };
+    OrdersController_place_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceOrderDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    OrdersController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    OrdersController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    SellerOrdersController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "pending" | "processing" | "shipped" | "delivered" | "cancelled";
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrderListDto"];
+                };
+            };
+        };
+    };
+    SellerOrdersController_move_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFulfillmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrderDto"];
+                };
+            };
+        };
+    };
+    AdminOrdersController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "pending_payment" | "placed" | "awaiting_rx" | "rx_approved" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderListDto"];
+                };
+            };
+        };
+    };
+    AdminOrdersController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    AdminOrdersController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    AdminOrdersController_move_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFulfillmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    ReviewsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductReviewsDto"];
+                };
+            };
+        };
+    };
+    ReviewsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReviewDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDto"];
+                };
+            };
+        };
+    };
+    ReviewsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDto"];
+                };
+            };
+        };
+    };
+    ReviewsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminDashboardController_get_v1: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverviewDto"];
+                };
+            };
+        };
+    };
+    SellerDashboardController_get_v1: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOverviewDto_Output"];
                 };
             };
         };

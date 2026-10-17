@@ -37,6 +37,11 @@ model User {
   accounts      Account[]
   sellerProfile SellerProfile?
   products      Product[]
+  addresses     Address[]
+  cartItems     CartItem[]
+  orders        Order[]
+  soldItems     OrderItem[]
+  reviews       Review[]
 
   @@map("user")
 }
@@ -154,28 +159,31 @@ enum DosageForm {
 }
 
 model Product {
-  id                   String         @id @default(uuid(7)) @db.Uuid
-  slug                 String         @unique @db.VarChar(200)
-  name                 String         @db.VarChar(160)
-  genericName          String         @db.VarChar(160)
-  strength             String?        @db.VarChar(60)
+  id                   String                   @id @default(uuid(7)) @db.Uuid
+  slug                 String                   @unique @db.VarChar(200)
+  name                 String                   @db.VarChar(160)
+  genericName          String                   @db.VarChar(160)
+  strength             String?                  @db.VarChar(60)
   dosageForm           DosageForm
-  manufacturer         String         @db.VarChar(120)
-  description          String         @db.Text
-  requiresPrescription Boolean        @default(false)
+  manufacturer         String                   @db.VarChar(120)
+  description          String                   @db.Text
+  requiresPrescription Boolean                  @default(false)
   priceMinor           Int
   salePriceMinor       Int?
-  stock                Int            @default(0)
-  isActive             Boolean        @default(true)
+  stock                Int                      @default(0)
+  isActive             Boolean                  @default(true)
   sellerId             String
-  seller               User           @relation(fields: [sellerId], references: [id], onDelete: Restrict)
-  categoryId           String         @db.Uuid
-  category             Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  seller               User                     @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  categoryId           String                   @db.Uuid
+  category             Category                 @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images               ProductImage[]
+  cartItems            CartItem[]
+  orderItems           OrderItem[]
+  reviews              Review[]
   // Generated column (see the catalog migration); never written by the app.
   search               Unsupported("tsvector")? @default(dbgenerated())
-  createdAt            DateTime       @default(now())
-  updatedAt            DateTime       @updatedAt
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
 
   @@index([categoryId])
   @@index([sellerId])
@@ -199,6 +207,155 @@ model ProductImage {
   @@map("product_image")
 }
 
+// ─── Customers ───────────────────────────────────────────────────────────────
+
+model Address {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String?  @db.VarChar(40)
+  recipient  String   @db.VarChar(100)
+  phone      String   @db.VarChar(30)
+  line1      String   @db.VarChar(200)
+  line2      String?  @db.VarChar(200)
+  area       String   @db.VarChar(100)
+  city       String   @db.VarChar(100)
+  postalCode String?  @db.VarChar(10)
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+  @@map("address")
+}
+
+// The signed-in user's cart. Guests keep theirs in the browser and merge it on login.
+// Prices aren't stored: the cart is always priced from the current catalog.
+model CartItem {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String   @db.Uuid
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, productId])
+  @@map("cart_item")
+}
+
+// ─── Orders ──────────────────────────────────────────────────────────────────
+
+// Transitions are enforced in apps/api/src/orders/order-state.ts.
+enum OrderStatus {
+  pending_payment
+  placed
+  awaiting_rx
+  rx_approved
+  processing
+  shipped
+  delivered
+  cancelled
+  refunded
+}
+
+enum PaymentMethod {
+  cod
+  sslcommerz
+  stripe
+}
+
+enum PaymentStatus {
+  unpaid
+  paid
+  refunded
+  failed
+}
+
+// Each seller fulfils their own items; the order status rolls up from these.
+enum FulfillmentStatus {
+  pending
+  processing
+  shipped
+  delivered
+  cancelled
+}
+
+model Order {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  // Human-readable, e.g. MS-261014-7KQ2M.
+  number          String        @unique @db.VarChar(20)
+  customerId      String
+  customer        User          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  status          OrderStatus   @default(placed)
+  paymentMethod   PaymentMethod @default(cod)
+  paymentStatus   PaymentStatus @default(unpaid)
+  // Amounts in minor units. subtotal is at list price; discount is the sale savings.
+  subtotalMinor   Int
+  discountMinor   Int
+  shippingMinor   Int
+  totalMinor      Int
+  // Snapshot of the address at checkout (validators: orderAddressSchema).
+  shippingAddress Json
+  note            String?       @db.VarChar(500)
+  cancelReason    String?       @db.VarChar(300)
+  items           OrderItem[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([customerId, createdAt])
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("order")
+}
+
+model OrderItem {
+  id                   String            @id @default(uuid(7)) @db.Uuid
+  orderId              String            @db.Uuid
+  order                Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  // Kept when the product is deleted later; the snapshot below still describes it.
+  productId            String?           @db.Uuid
+  product              Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sellerId             String
+  seller               User              @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  productName          String            @db.VarChar(230)
+  productSlug          String            @db.VarChar(200)
+  imageKey             String?           @db.VarChar(300)
+  requiresPrescription Boolean
+  // List price and the price actually charged, per unit.
+  listPriceMinor       Int
+  unitPriceMinor       Int
+  quantity             Int
+  fulfillmentStatus    FulfillmentStatus @default(pending)
+  review               Review?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  @@index([orderId])
+  @@index([sellerId, fulfillmentStatus])
+  @@index([productId])
+  @@map("order_item")
+}
+
+// One review per delivered order item (verified purchase).
+model Review {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  orderItemId String    @unique @db.Uuid
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  productId   String    @db.Uuid
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating      Int
+  comment     String?   @db.VarChar(2000)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([productId, createdAt])
+  @@index([userId])
+  @@map("review")
+}
+
 // ─── Site ────────────────────────────────────────────────────────────────────
 
 // Key/value store for site-wide settings (kept from v1).
@@ -206,4 +363,39 @@ model SiteSetting {
   key       String   @id
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+enum MenuPosition {
+  header
+  footer
+}
+
+// Admin-editable navigation. Header menus render as links, footer menus as columns.
+model Menu {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  name      String       @db.VarChar(60)
+  position  MenuPosition
+  sortOrder Int          @default(0)
+  items     MenuItem[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([position, sortOrder])
+  @@map("menu")
+}
+
+model MenuItem {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  menuId       String   @db.Uuid
+  menu         Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  label        String   @db.VarChar(60)
+  url          String   @db.VarChar(300)
+  sortOrder    Int      @default(0)
+  // Empty means everyone, including guests.
+  allowedRoles Role[]   @default([])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([menuId, sortOrder])
+  @@map("menu_item")
 }

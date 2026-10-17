@@ -7,6 +7,7 @@ import {
   paginationQuery,
   slugSchema,
 } from "./common.js";
+import { ratingSummarySchema } from "./review.js";
 
 export const DOSAGE_FORMS = [
   "tablet",
@@ -143,6 +144,7 @@ export const productSummarySchema = z
     isActive: z.boolean(),
     image: productImageSchema.nullable(),
     category: categoryRefSchema,
+    rating: ratingSummarySchema,
   })
   .meta({ id: "ProductSummary" });
 export type ProductSummary = z.infer<typeof productSummarySchema>;

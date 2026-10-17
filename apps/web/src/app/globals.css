@@ -4,3 +4,15 @@
 
 /* Tailwind only scans this app by default; include the shared components. */
 @source "../../../../packages/ui/src";
+
+/* Dashboard charts: one series hue, checked against the card surface in each mode
+   (the brand pink is a touch too light for dark cards, so dark mode steps it down). */
+:root {
+  --viz-series: oklch(0.6726 0.2904 341.4084);
+}
+.dark {
+  --viz-series: oklch(0.64 0.27 341.4);
+}
+@theme inline {
+  --color-viz-series: var(--viz-series);
+}

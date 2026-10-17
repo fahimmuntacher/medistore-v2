@@ -7,33 +7,17 @@
       "cache": false
     },
     "build": {
-      "dependsOn": [
-        "^build",
-        "generate"
-      ],
-      "outputs": [
-        "dist/**",
-        ".next/**",
-        "!.next/cache/**"
-      ]
+      "dependsOn": ["^build", "generate"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "typecheck": {
-      "dependsOn": [
-        "^build",
-        "generate"
-      ]
+      "dependsOn": ["^build", "generate"]
     },
     "test": {
-      "dependsOn": [
-        "^build",
-        "generate"
-      ]
+      "dependsOn": ["^build", "generate"]
     },
     "dev": {
-      "dependsOn": [
-        "^build",
-        "generate"
-      ],
+      "dependsOn": ["^build", "generate"],
       "cache": false,
       "persistent": true
     }

@@ -13,8 +13,11 @@ import { FileText, Store } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToCart } from "@/components/cart/add-to-cart";
 import { Price } from "@/components/price";
 import { ProductImage } from "@/components/product-image";
+import { ProductReviews } from "@/components/reviews/product-reviews";
+import { RatingBadge } from "@/components/reviews/stars";
 import { getProduct } from "@/lib/catalog";
 
 // ISR: no product pages at build time; each is rendered on first visit and
@@ -61,6 +64,15 @@ export default async function ProductPage({ params }: Props) {
       availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       seller: { "@type": "Organization", name: product.seller.shopName },
     },
+    ...(product.rating.average !== null && product.rating.count > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: product.rating.average,
+            reviewCount: product.rating.count,
+          },
+        }
+      : {}),
   };
 
   const [cover, ...rest] = product.images;
@@ -141,6 +153,9 @@ export default async function ProductPage({ params }: Props) {
             <p className="text-sm">
               by <span className="font-medium">{product.manufacturer}</span>
             </p>
+            <a href="#reviews" className="inline-block hover:underline">
+              <RatingBadge average={product.rating.average} count={product.rating.count} />
+            </a>
           </div>
 
           <Price
@@ -153,7 +168,11 @@ export default async function ProductPage({ params }: Props) {
             {inStock ? `In stock (${product.stock} available)` : "Out of stock"}
           </p>
 
-          {/* Add-to-cart arrives with the cart in Phase 2. */}
+          <AddToCart
+            productId={product.id}
+            name={[product.name, product.strength].filter(Boolean).join(" ")}
+            stock={product.stock}
+          />
 
           <p className="flex items-center gap-2 text-muted-foreground text-sm">
             <Store className="size-4" aria-hidden /> Sold by {product.seller.shopName}
@@ -174,6 +193,11 @@ export default async function ProductPage({ params }: Props) {
           </p>
         </div>
       </div>
+
+      <section id="reviews" className="mt-12 scroll-mt-24 space-y-6 border-t pt-8">
+        <h2 className="font-semibold text-xl">Customer reviews</h2>
+        <ProductReviews slug={product.slug} />
+      </section>
     </div>
   );
 }

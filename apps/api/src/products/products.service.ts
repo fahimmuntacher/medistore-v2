@@ -7,6 +7,7 @@ import type {
   ProductList,
   ProductListQuery,
   ProductSummary,
+  RatingSummary,
   UpdateProductInput,
 } from "@medistore/validators";
 import { slugify } from "@medistore/validators";
@@ -49,22 +50,29 @@ export class ProductsService {
     ]);
 
     const ids = page.map((row) => row.id);
-    const rows = ids.length
-      ? await this.prisma.product.findMany({ where: { id: { in: ids } }, include: summaryInclude })
-      : [];
-    const byId = new Map(rows.map((row) => [row.id, row]));
+    const byId = await this.summaries(ids);
     const total = counted[0]?.total ?? 0;
 
     return {
       items: ids.flatMap((id) => {
-        const row = byId.get(id);
-        return row ? [this.toSummary(row)] : [];
+        const summary = byId.get(id);
+        return summary ? [summary] : [];
       }),
       page: query.page,
       limit: query.limit,
       total,
       totalPages: Math.ceil(total / query.limit),
     };
+  }
+
+  /** Summaries by id, including inactive products (the cart shows them as unavailable). */
+  async summaries(ids: string[]): Promise<Map<string, ProductSummary>> {
+    if (ids.length === 0) return new Map();
+    const [rows, ratings] = await Promise.all([
+      this.prisma.product.findMany({ where: { id: { in: ids } }, include: summaryInclude }),
+      this.ratings(ids),
+    ]);
+    return new Map(rows.map((row) => [row.id, this.toSummary(row, ratings.get(row.id))]));
   }
 
   /** Public product page: active products only. */
@@ -74,7 +82,7 @@ export class ProductsService {
       include: detailInclude,
     });
     if (!row) throw new NotFoundException("Product not found");
-    return this.toDetail(row);
+    return this.toDetail(row, (await this.ratings([row.id])).get(row.id));
   }
 
   async getOwned(sellerId: string, id: string): Promise<ProductDetail> {
@@ -83,7 +91,7 @@ export class ProductsService {
       include: detailInclude,
     });
     if (!row) throw new NotFoundException("Product not found");
-    return this.toDetail(row);
+    return this.toDetail(row, (await this.ratings([row.id])).get(row.id));
   }
 
   async create(sellerId: string, input: CreateProductInput): Promise<ProductDetail> {
@@ -149,7 +157,7 @@ export class ProductsService {
         current.images.map((image) => image.key).filter((key) => !kept.has(key)),
       );
     }
-    return this.toDetail(row);
+    return this.toDetail(row, (await this.ratings([id])).get(id));
   }
 
   async remove(sellerId: string, id: string): Promise<void> {
@@ -160,6 +168,24 @@ export class ProductsService {
     if (!current) throw new NotFoundException("Product not found");
     await this.prisma.product.delete({ where: { id } });
     await this.storage.deletePublicObjects(current.images.map((image) => image.key));
+  }
+
+  private async ratings(productIds: string[]): Promise<Map<string, RatingSummary>> {
+    const groups = await this.prisma.review.groupBy({
+      by: ["productId"],
+      where: { productId: { in: productIds } },
+      _avg: { rating: true },
+      _count: { _all: true },
+    });
+    return new Map(
+      groups.map((group) => [
+        group.productId,
+        {
+          average: group._avg.rating === null ? null : Math.round(group._avg.rating * 10) / 10,
+          count: group._count._all,
+        },
+      ]),
+    );
   }
 
   private async assertCategoryExists(id: string) {
@@ -199,7 +225,7 @@ export class ProductsService {
     };
   }
 
-  private toSummary(row: SummaryRow): ProductSummary {
+  private toSummary(row: SummaryRow, rating?: RatingSummary): ProductSummary {
     const cover = row.images[0];
     return {
       id: row.id,
@@ -216,12 +242,13 @@ export class ProductsService {
       isActive: row.isActive,
       image: cover ? this.toImage(cover) : null,
       category: row.category,
+      rating: rating ?? { average: null, count: 0 },
     };
   }
 
-  private toDetail(row: DetailRow): ProductDetail {
+  private toDetail(row: DetailRow, rating?: RatingSummary): ProductDetail {
     return {
-      ...this.toSummary(row),
+      ...this.toSummary(row, rating),
       description: row.description,
       images: row.images.map((image) => this.toImage(image)),
       seller: {

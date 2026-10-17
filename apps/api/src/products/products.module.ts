@@ -5,5 +5,6 @@ import { ProductsService } from "./products.service";
 @Module({
   controllers: [ProductsController, SellerProductsController],
   providers: [ProductsService],
+  exports: [ProductsService],
 })
 export class ProductsModule {}

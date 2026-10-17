@@ -3,6 +3,7 @@ import type { ProductSummary } from "@medistore/validators";
 import Link from "next/link";
 import { Price } from "./price";
 import { ProductImage } from "./product-image";
+import { RatingBadge } from "./reviews/stars";
 
 export function ProductCard({ product }: { product: ProductSummary }) {
   const outOfStock = product.stock <= 0;
@@ -27,6 +28,11 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         </h3>
         <p className="line-clamp-1 text-muted-foreground text-sm">{product.genericName}</p>
         <p className="line-clamp-1 text-muted-foreground text-xs">{product.manufacturer}</p>
+        <RatingBadge
+          average={product.rating.average}
+          count={product.rating.count}
+          className="text-xs"
+        />
         <Price
           priceMinor={product.priceMinor}
           salePriceMinor={product.salePriceMinor}

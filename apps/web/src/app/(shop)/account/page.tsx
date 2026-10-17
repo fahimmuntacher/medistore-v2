@@ -10,6 +10,7 @@ import {
 } from "@medistore/ui/components/card";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RecentOrders } from "@/components/orders/recent-orders";
 import { SellerApplicationForm } from "@/components/seller-application";
 import { userApi } from "@/lib/api-server";
 import { requireRole } from "@/lib/session";
@@ -19,12 +20,13 @@ export const metadata: Metadata = { title: "My account" };
 export default async function AccountPage() {
   const user = await requireRole("any", "/account");
   const api = await userApi();
-  const { data: application } = await api.GET("/api/v1/sellers/me");
+  const [{ data: application }, { data: orders }] = await Promise.all([
+    api.GET("/api/v1/sellers/me"),
+    api.GET("/api/v1/orders", { params: { query: { limit: 3 } } }),
+  ]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-      <h1 className="font-semibold text-3xl">My account</h1>
-
+    <div className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Profile</CardTitle>
@@ -36,6 +38,23 @@ export default async function AccountPage() {
           <span>{user.email}</span>
           <span className="text-muted-foreground">Account type</span>
           <span className="capitalize">{user.role}</span>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent orders</CardTitle>
+          <CardDescription>
+            {orders?.total ? `${orders.total} order${orders.total === 1 ? "" : "s"} so far.` : null}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <RecentOrders orders={orders?.items ?? []} />
+          {orders?.total ? (
+            <Button variant="outline" asChild>
+              <Link href="/account/orders">See all orders</Link>
+            </Button>
+          ) : null}
         </CardContent>
       </Card>
 
