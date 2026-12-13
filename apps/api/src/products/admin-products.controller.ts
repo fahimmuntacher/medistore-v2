@@ -1,8 +1,13 @@
-import { Controller, Get, Query } from "@nestjs/common";
+import { Body, Controller, Get, Patch, Query } from "@nestjs/common";
 import { ApiQuery, ApiTags } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 import { Roles } from "../auth/session";
-import { AdminProductListDto, AdminProductListQueryDto } from "./products.dto";
+import {
+  AdminBulkProductsDto,
+  AdminBulkProductsResultDto,
+  AdminProductListDto,
+  AdminProductListQueryDto,
+} from "./products.dto";
 import { ProductsService } from "./products.service";
 
 @ApiTags("admin-products")
@@ -21,5 +26,11 @@ export class AdminProductsController {
   @ZodResponse({ status: 200, type: AdminProductListDto })
   list(@Query() query: AdminProductListQueryDto) {
     return this.products.adminList(query);
+  }
+
+  @Patch("bulk")
+  @ZodResponse({ status: 200, type: AdminBulkProductsResultDto })
+  bulk(@Body() body: AdminBulkProductsDto) {
+    return this.products.adminBulkUpdate(body);
   }
 }

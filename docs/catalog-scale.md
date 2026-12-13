@@ -16,6 +16,16 @@ deliberate instead of letting the UI load thousands of rows at once.
   The newest migration adds composite indexes for the common filter/sort
   combinations, including an effective-price expression index.
 
+## Implemented in this step
+
+- Admin bulk edit: `PATCH /api/v1/admin/products/bulk` activates/deactivates up
+  to 500 IDs or moves them to a category / sets stock in one call. The admin
+  page supports select-all/current-page and a persistent selection bar.
+- CSV import: validates a narrow schema, resolves nested category paths,
+  detects duplicates by name/generic name/manufacturer/strength, and offers a
+  dry run. A commit is transactional and returns total/valid/created/invalid
+  counts. See `docs/product-import.csv` for the column order.
+
 ## What changes when the catalog reaches thousands of SKUs
 
 ### Data model
@@ -51,14 +61,12 @@ deliberate instead of letting the UI load thousands of rows at once.
 
 ### Admin operations
 
-- Server-side filters/pagination are in place. Next: bulk select, bulk category/
-  status/price edits, duplicate product, and archive (soft-delete) rather than
-  hard delete.
-- CSV import: define a narrow schema (`sku`, name, generic name, strength,
-  dosage form, manufacturer, category path, price, sale price, stock, Rx flag,
-  image URL). Add a dry-run/validation pass, duplicate detection by SKU, category
-  creation/mapping, and a transaction per batch. Large imports should be
-  asynchronous with progress and a downloadable error report.
+- Server-side filters/pagination are in place. Bulk select, status, category,
+  and stock edits are implemented; per-product price edits, duplicate product,
+  and archive (soft-delete) remain.
+- CSV import: implemented with a narrow schema, dry run, category path
+  resolution, duplicate detection, and a transaction. Remaining: asynchronous
+  progress for very large files and a downloadable error report.
 - Images: upload through presigned URLs, generate thumbnails/derivatives, and
   serve them through a CDN. Never expose prescription files publicly; keep those
   in a separate private bucket/prefix with short-lived signed URLs.
@@ -77,7 +85,7 @@ deliberate instead of letting the UI load thousands of rows at once.
 ## Rollout order
 
 1. Indexes + admin catalog browsing (done in this change).
-2. Bulk actions and CSV import with dry-run/validation.
+2. Bulk actions and CSV import with dry-run/validation (done in this step).
 3. Keyset pagination for admin/infinite scroll and optional approximate counts.
 4. Materialised category paths / inventory reservations only after the real
    catalog shape and import volume are known.

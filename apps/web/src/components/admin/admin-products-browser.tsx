@@ -2,6 +2,7 @@
 
 import { Badge } from "@medistore/ui/components/badge";
 import { Button } from "@medistore/ui/components/button";
+import { Checkbox } from "@medistore/ui/components/checkbox";
 import { Input } from "@medistore/ui/components/input";
 import {
   Select,
@@ -19,11 +20,13 @@ import {
   TableHeader,
   TableRow,
 } from "@medistore/ui/components/table";
+import type { AdminBulkProductsInput } from "@medistore/validators";
 import { effectivePriceMinor, formatMoney } from "@medistore/validators";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Search, Upload } from "lucide-react";
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { AdminProductImportDialog } from "@/components/admin/admin-product-import-dialog";
 import { ProductImage } from "@/components/product-image";
 import { api } from "@/lib/api";
@@ -54,6 +57,16 @@ export function AdminProductsBrowser() {
 
   const [search, setSearch] = useState(q);
   const [importOpen, setImportOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const [selected, setSelected] = useState<string[]>([]);
+  const [bulkAction, setBulkAction] = useState<
+    "activate" | "deactivate" | "setCategory" | "setStock"
+  >("activate");
+  const [bulkCategory, setBulkCategory] = useState("");
+  const [bulkStock, setBulkStock] = useState("");
+  const [bulkPending, setBulkPending] = useState(false);
+  const filtersKey = `${q}|${status}|${inStock}|${category}|${page}`;
+  const [selectionKey, setSelectionKey] = useState(filtersKey);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -61,6 +74,13 @@ export function AdminProductsBrowser() {
     }, 300);
     return () => clearTimeout(id);
   }, [search, q, setParams]);
+
+  useEffect(() => {
+    if (selectionKey !== filtersKey) {
+      setSelected([]);
+      setSelectionKey(filtersKey);
+    }
+  }, [filtersKey, selectionKey]);
 
   const categories = useQuery({
     queryKey: ["admin-categories"],
@@ -101,6 +121,41 @@ export function AdminProductsBrowser() {
     }
   }, [products.data, page, totalPages, setParams]);
 
+  const pageIds = products.data?.items.map((product) => product.id) ?? [];
+  const allSelected = pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
+
+  function toggleProduct(id: string, checked: boolean) {
+    setSelected((current) =>
+      checked ? [...current, id] : current.filter((selectedId) => selectedId !== id),
+    );
+  }
+
+  function selectPage(checked: boolean) {
+    setSelected((current) => (checked ? Array.from(new Set([...current, ...pageIds])) : []));
+  }
+
+  async function applyBulk() {
+    if (selected.length === 0) return;
+    setBulkPending(true);
+    try {
+      const body: AdminBulkProductsInput =
+        bulkAction === "setCategory"
+          ? { ids: selected, action: "setCategory", categoryId: bulkCategory }
+          : bulkAction === "setStock"
+            ? { ids: selected, action: "setStock", stock: Number(bulkStock) }
+            : { ids: selected, action: bulkAction };
+      const { data } = await api.PATCH("/api/v1/admin/products/bulk", { body });
+      if (!data) throw new Error("Could not update products");
+      toast.success(`Updated ${data.updated} products`);
+      setSelected([]);
+      await queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update products");
+    } finally {
+      setBulkPending(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
@@ -109,6 +164,75 @@ export function AdminProductsBrowser() {
         </Button>
       </div>
       <AdminProductImportDialog open={importOpen} onOpenChange={setImportOpen} />
+
+      {selected.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3">
+          <span className="text-sm font-medium">{selected.length} selected</span>
+          <Select
+            value={bulkAction}
+            onValueChange={(value) => {
+              setBulkAction(value as typeof bulkAction);
+              setBulkCategory("");
+              setBulkStock("");
+            }}
+          >
+            <SelectTrigger className="w-44" aria-label="Bulk action">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="activate">Activate</SelectItem>
+              <SelectItem value="deactivate">Deactivate</SelectItem>
+              <SelectItem value="setCategory">Move to category</SelectItem>
+              <SelectItem value="setStock">Set stock</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {bulkAction === "setCategory" ? (
+            <Select
+              value={bulkCategory || "__none"}
+              onValueChange={(value) => setBulkCategory(value === "__none" ? "" : value)}
+            >
+              <SelectTrigger className="w-56" aria-label="Bulk category">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none">Choose category</SelectItem>
+                {(categories.data ?? []).map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {item.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : null}
+
+          {bulkAction === "setStock" ? (
+            <Input
+              type="number"
+              min={0}
+              value={bulkStock}
+              onChange={(event) => setBulkStock(event.target.value)}
+              placeholder="Stock"
+              className="w-28"
+              aria-label="Bulk stock"
+            />
+          ) : null}
+
+          <Button
+            disabled={
+              bulkPending ||
+              (bulkAction === "setCategory" && !bulkCategory) ||
+              (bulkAction === "setStock" && bulkStock === "")
+            }
+            onClick={() => void applyBulk()}
+          >
+            {bulkPending ? "Updating..." : "Apply"}
+          </Button>
+          <Button variant="ghost" onClick={() => setSelected([])}>
+            Clear
+          </Button>
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="relative w-full max-w-sm">
@@ -185,6 +309,13 @@ export function AdminProductsBrowser() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10">
+                  <Checkbox
+                    checked={allSelected}
+                    onCheckedChange={(checked) => selectPage(checked === true)}
+                    aria-label="Select products on this page"
+                  />
+                </TableHead>
                 <TableHead>Product</TableHead>
                 <TableHead>Category</TableHead>
                 <TableHead>Seller</TableHead>
@@ -197,21 +328,21 @@ export function AdminProductsBrowser() {
             <TableBody>
               {products.isPending ? (
                 <TableRow>
-                  <TableCell colSpan={7}>
+                  <TableCell colSpan={8}>
                     <Skeleton className="h-24 w-full" />
                   </TableCell>
                 </TableRow>
               ) : null}
               {products.isError ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-10 text-center text-destructive">
+                  <TableCell colSpan={8} className="py-10 text-center text-destructive">
                     {products.error.message}
                   </TableCell>
                 </TableRow>
               ) : null}
               {products.data?.items.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                  <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
                     No products match these filters.
                   </TableCell>
                 </TableRow>
@@ -221,6 +352,13 @@ export function AdminProductsBrowser() {
                 const isLowStock = product.stock > 0 && product.stock <= 10;
                 return (
                   <TableRow key={product.id}>
+                    <TableCell>
+                      <Checkbox
+                        checked={selected.includes(product.id)}
+                        onCheckedChange={(checked) => toggleProduct(product.id, checked === true)}
+                        aria-label={`Select ${product.name}`}
+                      />
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <ProductImage

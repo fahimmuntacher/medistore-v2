@@ -194,6 +194,29 @@ export const adminProductImportQuery = z.object({
 });
 export type AdminProductImportQuery = z.infer<typeof adminProductImportQuery>;
 
+export const adminBulkProductsInput = z
+  .object({
+    ids: z.array(idSchema).min(1).max(500),
+    action: z.enum(["activate", "deactivate", "setCategory", "setStock"]),
+    categoryId: idSchema.optional(),
+    stock: z.int().min(0).max(1_000_000).optional(),
+  })
+  .refine((row) => row.action !== "setCategory" || row.categoryId !== undefined, {
+    message: "categoryId is required for setCategory",
+    path: ["categoryId"],
+  })
+  .refine((row) => row.action !== "setStock" || row.stock !== undefined, {
+    message: "stock is required for setStock",
+    path: ["stock"],
+  });
+export type AdminBulkProductsInput = z.infer<typeof adminBulkProductsInput>;
+
+export const adminBulkProductsResultSchema = z.object({
+  requested: z.int().positive(),
+  updated: z.int().nonnegative(),
+});
+export type AdminBulkProductsResult = z.infer<typeof adminBulkProductsResultSchema>;
+
 // ─── CSV import ───────────────────────────────────────────────────────────────
 const csvBoolean = z.enum(["true", "false"]).default("false");
 

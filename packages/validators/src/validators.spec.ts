@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  adminBulkProductsInput,
   adminProductImportQuery,
   adminProductListQuery,
   createProductInput,
@@ -103,6 +104,27 @@ describe("adminProductImportQuery", () => {
         dryRun: "true",
       }),
     ).toMatchObject({ dryRun: true });
+  });
+});
+
+describe("adminBulkProductsInput", () => {
+  const ids = ["0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"];
+
+  it("accepts activation and stock updates", () => {
+    expect(adminBulkProductsInput.parse({ ids, action: "activate" })).toMatchObject({
+      action: "activate",
+    });
+    expect(adminBulkProductsInput.parse({ ids, action: "setStock", stock: 12 })).toMatchObject({
+      stock: 12,
+    });
+  });
+
+  it("requires a category for setCategory", () => {
+    expect(adminBulkProductsInput.safeParse({ ids, action: "setCategory" }).success).toBe(false);
+  });
+
+  it("requires stock for setStock", () => {
+    expect(adminBulkProductsInput.safeParse({ ids, action: "setStock" }).success).toBe(false);
   });
 });
 

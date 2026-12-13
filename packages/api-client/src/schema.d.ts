@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/products/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminProductsController_bulk_v1"];
+        trace?: never;
+    };
     "/api/v1/admin/products/import": {
         parameters: {
             query?: never;
@@ -975,6 +991,18 @@ export interface components {
             limit: number;
             total: number;
             totalPages: number;
+        };
+        AdminBulkProductsDto: {
+            ids: string[];
+            /** @enum {string} */
+            action: "activate" | "deactivate" | "setCategory" | "setStock";
+            /** Format: uuid */
+            categoryId?: string;
+            stock?: number;
+        };
+        AdminBulkProductsResultDto_Output: {
+            requested: number;
+            updated: number;
         };
         ProductImportResponseDto_Output: {
             total: number;
@@ -2000,6 +2028,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminProductListDto_Output"];
+                };
+            };
+        };
+    };
+    AdminProductsController_bulk_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminBulkProductsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBulkProductsResultDto_Output"];
                 };
             };
         };

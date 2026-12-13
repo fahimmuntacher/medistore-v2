@@ -1,6 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@medistore/db";
 import type {
+  AdminBulkProductsInput,
+  AdminBulkProductsResult,
   AdminProductList,
   AdminProductListQuery,
   CreateProductInput,
@@ -449,6 +451,35 @@ export class ProductsService {
         },
       ]),
     );
+  }
+
+  async adminBulkUpdate(input: AdminBulkProductsInput): Promise<AdminBulkProductsResult> {
+    const { ids, action, categoryId, stock } = input;
+
+    if (action === "setCategory") {
+      if (!categoryId) throw new BadRequestException("Category is required");
+      await this.assertCategoryExists(categoryId);
+      const result = await this.prisma.product.updateMany({
+        where: { id: { in: ids } },
+        data: { categoryId },
+      });
+      return { requested: ids.length, updated: result.count };
+    }
+
+    if (action === "setStock") {
+      if (stock === undefined) throw new BadRequestException("Stock is required");
+      const result = await this.prisma.product.updateMany({
+        where: { id: { in: ids } },
+        data: { stock },
+      });
+      return { requested: ids.length, updated: result.count };
+    }
+
+    const result = await this.prisma.product.updateMany({
+      where: { id: { in: ids } },
+      data: { isActive: action === "activate" },
+    });
+    return { requested: ids.length, updated: result.count };
   }
 
   private async assertCategoryExists(id: string) {

@@ -1180,6 +1180,37 @@
         ]
       }
     },
+    "/api/v1/admin/products/bulk": {
+      "patch": {
+        "operationId": "AdminProductsController_bulk_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminBulkProductsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBulkProductsResultDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin-products"
+        ]
+      }
+    },
     "/api/v1/admin/products/import": {
       "post": {
         "operationId": "AdminProductImportController_import_v1",
@@ -3843,6 +3874,64 @@
           "limit",
           "total",
           "totalPages"
+        ],
+        "additionalProperties": false
+      },
+      "AdminBulkProductsDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "activate",
+              "deactivate",
+              "setCategory",
+              "setStock"
+            ]
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "ids",
+          "action"
+        ]
+      },
+      "AdminBulkProductsResultDto_Output": {
+        "type": "object",
+        "properties": {
+          "requested": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "updated": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "requested",
+          "updated"
         ],
         "additionalProperties": false
       },
