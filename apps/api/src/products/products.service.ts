@@ -1,6 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@medistore/db";
 import type {
+  AdminProductList,
+  AdminProductListQuery,
   CreateProductInput,
   ProductDetail,
   ProductImage,
@@ -18,6 +20,7 @@ import { type ProductScope, productOrderBy, productWhere } from "./product-searc
 
 const summaryInclude = {
   category: { select: { id: true, name: true, slug: true } },
+  seller: { select: { name: true, sellerProfile: { select: { shopName: true } } } },
   images: { orderBy: { position: "asc" } },
 } satisfies Prisma.ProductInclude;
 
@@ -38,6 +41,38 @@ export class ProductsService {
 
   async list(query: ProductListQuery, scope: ProductScope = {}): Promise<ProductList> {
     const where = productWhere(query, scope);
+    const offset = (query.page - 1) * query.limit;
+
+    const [page, counted] = await Promise.all([
+      this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT p."id" FROM product p WHERE ${where}
+        ORDER BY ${productOrderBy(query)}
+        LIMIT ${query.limit} OFFSET ${offset}`,
+      this.prisma.$queryRaw<{ total: number }[]>`
+        SELECT count(*)::int AS total FROM product p WHERE ${where}`,
+    ]);
+
+    const ids = page.map((row) => row.id);
+    const byId = await this.summaries(ids);
+    const total = counted[0]?.total ?? 0;
+
+    return {
+      items: ids.flatMap((id) => {
+        const summary = byId.get(id);
+        return summary ? [summary] : [];
+      }),
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.ceil(total / query.limit),
+    };
+  }
+
+  async adminList(query: AdminProductListQuery): Promise<AdminProductList> {
+    const baseWhere = productWhere(query, { includeInactive: query.status !== "active" });
+    const status =
+      query.status === "inactive" ? Prisma.sql`p."isActive" = false` : Prisma.sql`TRUE`;
+    const where = Prisma.sql`${baseWhere} AND ${status}`;
     const offset = (query.page - 1) * query.limit;
 
     const [page, counted] = await Promise.all([
@@ -242,6 +277,7 @@ export class ProductsService {
       isActive: row.isActive,
       image: cover ? this.toImage(cover) : null,
       category: row.category,
+      sellerName: row.seller.sellerProfile?.shopName ?? row.seller.name,
       rating: rating ?? { average: null, count: 0 },
     };
   }

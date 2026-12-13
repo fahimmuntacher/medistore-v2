@@ -135,6 +135,7 @@ model Category {
   updatedAt DateTime   @updatedAt
 
   @@index([parentId])
+  @@index([parentId, name], name: "category_parent_name_idx")
   @@map("category")
 }
 
@@ -188,6 +189,16 @@ model Product {
   @@index([categoryId])
   @@index([sellerId])
   @@index([isActive, createdAt])
+  @@index([isActive, createdAt, id], name: "product_active_created_at_id_idx")
+  @@index([isActive, categoryId, createdAt, id], name: "product_active_category_created_at_id_idx")
+  @@index([isActive, categoryId, priceMinor], name: "product_active_category_price_idx")
+  @@index([isActive, categoryId, salePriceMinor], name: "product_active_category_sale_price_idx")
+  @@index([isActive, categoryId, stock], name: "product_active_category_stock_idx")
+  @@index([isActive, stock], name: "product_active_stock_idx")
+  @@index([isActive, name, id], name: "product_active_name_idx")
+  @@index([isActive, priceMinor], name: "product_active_price_idx")
+  @@index([isActive, salePriceMinor], name: "product_active_sale_price_idx")
+  @@index([sellerId, isActive], name: "product_seller_active_idx")
   @@index([search], type: Gin)
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "product_name_trgm_idx")
   @@map("product")

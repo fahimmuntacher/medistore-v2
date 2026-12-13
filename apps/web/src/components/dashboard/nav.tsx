@@ -34,6 +34,7 @@ const NAV: Record<AppRole, NavItem[]> = {
   admin: [
     { label: "Overview", href: "/dashboard/admin", icon: ChartColumn },
     { label: "Orders", href: "/dashboard/admin/orders", icon: Receipt },
+    { label: "Products", href: "/dashboard/admin/products", icon: Package },
     { label: "Users", href: "/dashboard/admin/users", icon: Users },
     { label: "Seller applications", href: "/dashboard/admin/sellers", icon: Store },
     { label: "Categories", href: "/dashboard/admin/categories", icon: LayoutGrid },

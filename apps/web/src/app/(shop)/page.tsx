@@ -6,6 +6,7 @@ import { ProductGrid } from "@/components/product-card";
 import { categoryTree, getCategories, listProducts } from "@/lib/catalog";
 
 export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 async function loadHome() {
   // The home page must still render (and retry on the next revalidation) if the API is down.

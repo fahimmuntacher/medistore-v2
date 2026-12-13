@@ -244,6 +244,22 @@ export interface paths {
         patch: operations["SellerProductsController_update_v1"];
         trace?: never;
     };
+    "/api/v1/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminProductsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sellers/apply": {
         parameters: {
             query?: never;
@@ -809,6 +825,7 @@ export interface components {
                 name: string;
                 slug: string;
             };
+            sellerName: string;
             rating: components["schemas"]["RatingSummary_Output"];
         };
         ProductImage_Output: {
@@ -864,6 +881,7 @@ export interface components {
                 name: string;
                 slug: string;
             };
+            sellerName: string;
             rating: components["schemas"]["RatingSummary"];
             description: string;
             images: components["schemas"]["ProductImage"][];
@@ -934,6 +952,13 @@ export interface components {
                 key: string;
                 alt?: string;
             }[];
+        };
+        AdminProductListDto_Output: {
+            items: components["schemas"]["ProductSummary_Output"][];
+            page: number;
+            limit: number;
+            total: number;
+            totalPages: number;
         };
         SellerApplicationDto: {
             shopName: string;
@@ -1917,6 +1942,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductDetailDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                q?: string;
+                category?: string;
+                minPrice?: number;
+                maxPrice?: number;
+                rx?: "true" | "false";
+                inStock?: "true" | "false";
+                form?: "tablet" | "capsule" | "syrup" | "suspension" | "injection" | "cream" | "ointment" | "gel" | "drops" | "inhaler" | "powder" | "sachet" | "suppository" | "solution" | "spray" | "device" | "other";
+                status?: "active" | "inactive" | "all";
+                sort?: "relevance" | "newest" | "price_asc" | "price_desc" | "name_asc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProductListDto_Output"];
                 };
             };
         };

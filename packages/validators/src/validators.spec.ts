@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  adminProductListQuery,
   createProductInput,
   formatMoney,
   productListQuery,
@@ -31,6 +32,27 @@ describe("productListQuery", () => {
       minPrice: 100,
     });
     expect(productListQuery.safeParse({ limit: "500" }).success).toBe(false);
+  });
+});
+
+describe("adminProductListQuery", () => {
+  it("defaults to active products and newest first", () => {
+    expect(adminProductListQuery.parse({})).toMatchObject({
+      page: 1,
+      limit: 20,
+      status: "active",
+      sort: "newest",
+    });
+  });
+
+  it("parses query-string booleans and status filters", () => {
+    expect(
+      adminProductListQuery.parse({ inStock: "true", status: "inactive", page: "3" }),
+    ).toMatchObject({ inStock: true, status: "inactive", page: 3 });
+  });
+
+  it("rejects invalid statuses", () => {
+    expect(adminProductListQuery.safeParse({ status: "archived" }).success).toBe(false);
   });
 });
 

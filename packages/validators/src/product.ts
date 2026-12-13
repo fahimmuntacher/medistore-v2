@@ -144,6 +144,7 @@ export const productSummarySchema = z
     isActive: z.boolean(),
     image: productImageSchema.nullable(),
     category: categoryRefSchema,
+    sellerName: z.string(),
     rating: ratingSummarySchema,
   })
   .meta({ id: "ProductSummary" });
@@ -160,6 +161,28 @@ export type ProductDetail = z.output<typeof productDetailSchema>;
 
 export const productListSchema = paginated(productSummarySchema);
 export type ProductList = z.infer<typeof productListSchema>;
+
+// ─── Admin catalog ───────────────────────────────────────────────────────────
+const booleanQuery = z
+  .enum(["true", "false"])
+  .optional()
+  .transform((value) => value === "true");
+
+export const adminProductListQuery = paginationQuery.extend({
+  q: z.string().trim().min(1).max(100).optional(),
+  category: slugSchema.optional(),
+  minPrice: z.coerce.number().int().min(0).optional(),
+  maxPrice: z.coerce.number().int().min(0).optional(),
+  rx: booleanQuery.optional(),
+  inStock: booleanQuery,
+  form: dosageFormSchema.optional(),
+  status: z.enum(["active", "inactive", "all"]).default("active"),
+  sort: productSortSchema.default("newest"),
+});
+export type AdminProductListQuery = z.infer<typeof adminProductListQuery>;
+
+export const adminProductListSchema = paginated(productSummarySchema);
+export type AdminProductList = z.infer<typeof adminProductListSchema>;
 
 // ─── Uploads ─────────────────────────────────────────────────────────────────
 
