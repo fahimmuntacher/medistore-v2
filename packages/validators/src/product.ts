@@ -7,6 +7,7 @@ import {
   paginationQuery,
   slugSchema,
 } from "./common.js";
+import { toMinor } from "./money.js";
 import { ratingSummarySchema } from "./review.js";
 
 export const DOSAGE_FORMS = [
@@ -163,7 +164,7 @@ export const productListSchema = paginated(productSummarySchema);
 export type ProductList = z.infer<typeof productListSchema>;
 
 // ─── Admin catalog ───────────────────────────────────────────────────────────
-const booleanQuery = z
+export const booleanQuery = z
   .enum(["true", "false"])
   .optional()
   .transform((value) => value === "true");
@@ -183,6 +184,96 @@ export type AdminProductListQuery = z.infer<typeof adminProductListQuery>;
 
 export const adminProductListSchema = paginated(productSummarySchema);
 export type AdminProductList = z.infer<typeof adminProductListSchema>;
+
+export const adminProductImportQuery = z.object({
+  sellerId: idSchema,
+  dryRun: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((value) => value === "true"),
+});
+export type AdminProductImportQuery = z.infer<typeof adminProductImportQuery>;
+
+// ─── CSV import ───────────────────────────────────────────────────────────────
+const csvBoolean = z.enum(["true", "false"]).default("false");
+
+/** One CSV row, before category lookup and duplicate checks. */
+export const productCsvRowSchema = z
+  .object({
+    name: z.string().trim().min(2).max(160),
+    genericName: z.string().trim().min(2).max(160),
+    strength: z
+      .string()
+      .trim()
+      .max(60)
+      .optional()
+      .transform((value) => value || null),
+    dosageForm: dosageFormSchema,
+    manufacturer: z.string().trim().min(2).max(120),
+    description: z.string().trim().min(10).max(5000),
+    price: z.string().trim().min(1),
+    salePrice: z.string().trim().optional().default(""),
+    stock: z.string().trim().regex(/^\d+$/, "Stock must be a non-negative integer"),
+    requiresPrescription: csvBoolean,
+    categoryPath: z.string().trim().min(1).max(200),
+    isActive: csvBoolean,
+  })
+  .superRefine((row, context) => {
+    const priceMinor = toMinor(row.price);
+    if (!Number.isFinite(priceMinor) || priceMinor <= 0) {
+      context.addIssue({
+        code: "custom",
+        message: "Price must be greater than 0",
+        path: ["price"],
+      });
+    }
+    const rawSalePrice = row.salePrice;
+    const salePriceMinor = rawSalePrice ? toMinor(rawSalePrice) : null;
+    if (
+      rawSalePrice &&
+      (salePriceMinor === null ||
+        !Number.isFinite(salePriceMinor) ||
+        salePriceMinor <= 0 ||
+        salePriceMinor >= priceMinor)
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Sale price must be lower than the price",
+        path: ["salePrice"],
+      });
+    }
+  })
+  .transform((row) => ({
+    name: row.name,
+    genericName: row.genericName,
+    strength: row.strength,
+    dosageForm: row.dosageForm,
+    manufacturer: row.manufacturer,
+    description: row.description,
+    priceMinor: toMinor(row.price),
+    salePriceMinor: row.salePrice ? toMinor(row.salePrice) : null,
+    stock: Number(row.stock),
+    requiresPrescription: row.requiresPrescription === "true",
+    categoryPath: row.categoryPath,
+    isActive: row.isActive === "true",
+  }));
+
+export type ProductCsvRow = z.output<typeof productCsvRowSchema>;
+
+const importIssueSchema = z.object({
+  row: z.int().positive(),
+  message: z.string().max(500),
+});
+
+export const productImportResponseSchema = z.object({
+  total: z.int().nonnegative(),
+  valid: z.int().nonnegative(),
+  created: z.int().nonnegative(),
+  invalid: z.int().nonnegative(),
+  truncated: z.boolean(),
+  errors: z.array(importIssueSchema).max(200),
+});
+export type ProductImportResponse = z.infer<typeof productImportResponseSchema>;
 
 // ─── Uploads ─────────────────────────────────────────────────────────────────
 

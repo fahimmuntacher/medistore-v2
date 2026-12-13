@@ -21,9 +21,10 @@ import {
 } from "@medistore/ui/components/table";
 import { effectivePriceMinor, formatMoney } from "@medistore/validators";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, Upload } from "lucide-react";
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useEffect, useState } from "react";
+import { AdminProductImportDialog } from "@/components/admin/admin-product-import-dialog";
 import { ProductImage } from "@/components/product-image";
 import { api } from "@/lib/api";
 
@@ -52,6 +53,7 @@ export function AdminProductsBrowser() {
   });
 
   const [search, setSearch] = useState(q);
+  const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -101,6 +103,13 @@ export function AdminProductsBrowser() {
 
   return (
     <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button onClick={() => setImportOpen(true)}>
+          <Upload /> Import CSV
+        </Button>
+      </div>
+      <AdminProductImportDialog open={importOpen} onOpenChange={setImportOpen} />
+
       <div className="flex flex-wrap items-end gap-3">
         <div className="relative w-full max-w-sm">
           <Search

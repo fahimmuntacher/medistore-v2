@@ -4,16 +4,19 @@ import type {
   AdminProductList,
   AdminProductListQuery,
   CreateProductInput,
+  ProductCsvRow,
   ProductDetail,
   ProductImage,
+  ProductImportResponse,
   ProductList,
   ProductListQuery,
   ProductSummary,
   RatingSummary,
   UpdateProductInput,
 } from "@medistore/validators";
-import { slugify } from "@medistore/validators";
+import { productCsvRowSchema, slugify } from "@medistore/validators";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { parse } from "csv-parse/sync";
 import { PrismaService } from "../prisma/prisma.service";
 import { StorageService } from "../storage/storage.service";
 import { type ProductScope, productOrderBy, productWhere } from "./product-search";
@@ -98,6 +101,231 @@ export class ProductsService {
       total,
       totalPages: Math.ceil(total / query.limit),
     };
+  }
+
+  private productKeyParts(
+    name: string,
+    genericName: string,
+    manufacturer: string,
+    strength: string | null,
+  ): string {
+    return JSON.stringify(
+      [name, genericName, manufacturer, strength].map(
+        (value) => value?.trim().toLowerCase() ?? null,
+      ),
+    );
+  }
+
+  private productKey(row: ProductCsvRow): string {
+    return this.productKeyParts(row.name, row.genericName, row.manufacturer, row.strength);
+  }
+
+  private async findExistingProducts(rows: ProductCsvRow[]): Promise<Set<string>> {
+    if (rows.length === 0) return new Set();
+    const products = await this.prisma.product.findMany({
+      where: {
+        OR: rows.map((row) => ({
+          name: row.name,
+          genericName: row.genericName,
+          manufacturer: row.manufacturer,
+          strength: row.strength,
+        })),
+      },
+      select: { name: true, genericName: true, manufacturer: true, strength: true },
+    });
+    return new Set(
+      products.map((product) =>
+        this.productKeyParts(
+          product.name,
+          product.genericName,
+          product.manufacturer,
+          product.strength,
+        ),
+      ),
+    );
+  }
+
+  private parseImportCsv(csv: string): Record<string, string>[] {
+    let records: Record<string, string>[];
+    try {
+      records = parse(csv, {
+        bom: true,
+        columns: true,
+        skip_empty_lines: true,
+        trim: true,
+      }) as Record<string, string>[];
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "unknown CSV error";
+      throw new BadRequestException(`Could not parse CSV: ${message}`);
+    }
+
+    const headers = records[0] ? Object.keys(records[0]) : [];
+    const required = [
+      "name",
+      "genericName",
+      "dosageForm",
+      "manufacturer",
+      "description",
+      "price",
+      "stock",
+      "categoryPath",
+    ];
+    const missing = required.filter((column) => !headers.includes(column));
+    if (missing.length > 0) {
+      throw new BadRequestException(`Missing CSV columns: ${missing.join(", ")}`);
+    }
+    return records;
+  }
+
+  private validateImportRows(records: Record<string, string>[]) {
+    const errors = new Map<number, string>();
+    const rows: { row: number; data: ProductCsvRow }[] = [];
+    records.forEach((record, index) => {
+      const row = index + 2;
+      const parsed = productCsvRowSchema.safeParse(record);
+      if (!parsed.success) {
+        errors.set(
+          row,
+          parsed.error.issues
+            .map((issue) => `${issue.path.join(".") || "row"}: ${issue.message}`)
+            .join("; "),
+        );
+        return;
+      }
+      rows.push({ row, data: parsed.data });
+    });
+    return { rows, errors };
+  }
+
+  private async resolveCategories(rows: ProductCsvRow[]): Promise<Map<string, string | null>> {
+    const paths = [...new Set(rows.map((row) => row.categoryPath))];
+    const result = new Map<string, string | null>();
+    for (const path of paths) {
+      const segments = path
+        .split("/")
+        .map((segment) => segment.trim())
+        .filter(Boolean);
+      let parentId: string | null = null;
+      let found = true;
+      for (const segment of segments) {
+        const category: { id: string } | null = await this.prisma.category.findFirst({
+          where: parentId
+            ? {
+                parentId,
+                OR: [
+                  { slug: slugify(segment) },
+                  { name: { equals: segment, mode: "insensitive" } },
+                ],
+              }
+            : {
+                parentId: null,
+                OR: [
+                  { slug: slugify(segment) },
+                  { name: { equals: segment, mode: "insensitive" } },
+                ],
+              },
+          select: { id: true },
+        });
+        if (!category) {
+          found = false;
+          break;
+        }
+        parentId = category.id;
+      }
+      result.set(path, found ? parentId : null);
+    }
+    return result;
+  }
+
+  private chunk<T>(items: T[], size: number): T[][] {
+    const chunks: T[][] = [];
+    for (let index = 0; index < items.length; index += size) {
+      chunks.push(items.slice(index, index + size));
+    }
+    return chunks;
+  }
+
+  private buildResponse(
+    total: number,
+    valid: number,
+    created: number,
+    errors: Map<number, string>,
+  ): ProductImportResponse {
+    const entries = [...errors.entries()].slice(0, 200);
+    return {
+      total,
+      valid,
+      created,
+      invalid: errors.size,
+      truncated: errors.size > 200,
+      errors: entries.map(([row, message]) => ({ row, message })),
+    };
+  }
+
+  async importProducts(
+    csv: string,
+    sellerId: string,
+    dryRun: boolean,
+  ): Promise<ProductImportResponse> {
+    const records = this.parseImportCsv(csv);
+    const { rows, errors } = this.validateImportRows(records);
+    const categoryMap =
+      rows.length > 0 ? await this.resolveCategories(rows.map((row) => row.data)) : new Map();
+
+    for (const item of rows) {
+      if (!categoryMap.get(item.data.categoryPath)) {
+        errors.set(item.row, `Category not found: ${item.data.categoryPath}`);
+      }
+    }
+
+    const valid = rows.filter((item) => !errors.has(item.row));
+    const batches = this.chunk(valid, 200);
+    const seen = new Set<string>();
+
+    for (const batch of batches) {
+      const existing = await this.findExistingProducts(batch.map((item) => item.data));
+      for (const item of batch) {
+        const key = this.productKey(item.data);
+        if (seen.has(key) || existing.has(key)) {
+          errors.set(
+            item.row,
+            "Duplicate product (same name, generic name, manufacturer, and strength)",
+          );
+        }
+      }
+      for (const item of batch) seen.add(this.productKey(item.data));
+    }
+
+    if (dryRun || errors.size > 0) {
+      return this.buildResponse(records.length, records.length - errors.size, 0, errors);
+    }
+
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        for (const batch of batches) {
+          for (const item of batch) {
+            const { categoryPath, ...fields } = item.data;
+            const categoryId = categoryMap.get(categoryPath);
+            if (!categoryId) throw new BadRequestException("Category not found");
+            await tx.product.create({
+              data: {
+                ...fields,
+                slug: await this.uniqueSlug(
+                  [item.data.name, item.data.strength].filter(Boolean).join(" "),
+                ),
+                sellerId,
+                categoryId,
+                images: { create: [] },
+              },
+            });
+          }
+        }
+      });
+    } catch {
+      throw new BadRequestException("Import failed; nothing was written.");
+    }
+
+    return this.buildResponse(records.length, valid.length, valid.length, new Map());
   }
 
   /** Summaries by id, including inactive products (the cart shows them as unavailable). */

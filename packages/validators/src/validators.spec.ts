@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  adminProductImportQuery,
   adminProductListQuery,
   createProductInput,
   formatMoney,
+  productCsvRowSchema,
   productListQuery,
   slugify,
   toMinor,
@@ -53,6 +55,54 @@ describe("adminProductListQuery", () => {
 
   it("rejects invalid statuses", () => {
     expect(adminProductListQuery.safeParse({ status: "archived" }).success).toBe(false);
+  });
+});
+
+describe("productCsvRowSchema", () => {
+  const valid = {
+    name: "Napa Extra 500mg",
+    genericName: "Paracetamol",
+    strength: "500mg",
+    dosageForm: "tablet",
+    manufacturer: "Beximco Pharmaceuticals",
+    description: "For fever and mild to moderate pain.",
+    price: "5.00",
+    salePrice: "",
+    stock: "100",
+    requiresPrescription: "false",
+    categoryPath: "Analgesics / Paracetamol",
+    isActive: "true",
+  };
+
+  it("normalizes prices, stock, and booleans", () => {
+    expect(productCsvRowSchema.parse(valid)).toMatchObject({
+      priceMinor: 500,
+      salePriceMinor: null,
+      stock: 100,
+      requiresPrescription: false,
+      isActive: true,
+      strength: "500mg",
+    });
+  });
+
+  it("rejects a sale price that is not lower than the price", () => {
+    const result = productCsvRowSchema.safeParse({ ...valid, salePrice: "5.00" });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects non-numeric stock", () => {
+    expect(productCsvRowSchema.safeParse({ ...valid, stock: "many" }).success).toBe(false);
+  });
+});
+
+describe("adminProductImportQuery", () => {
+  it("parses the seller and dry-run flag", () => {
+    expect(
+      adminProductImportQuery.parse({
+        sellerId: "0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+        dryRun: "true",
+      }),
+    ).toMatchObject({ dryRun: true });
   });
 });
 
