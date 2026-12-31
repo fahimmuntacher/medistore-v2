@@ -29,6 +29,10 @@ export class StorageService implements OnModuleDestroy {
       endpoint: config.get("S3_ENDPOINT", { infer: true }),
       region: config.get("S3_REGION", { infer: true }),
       forcePathStyle: true,
+      // The SDK otherwise signs a CRC32 of an empty body into presigned PUT URLs,
+      // so every browser upload with a real file fails with BadDigest.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
       credentials: {
         accessKeyId: config.get("S3_ACCESS_KEY_ID", { infer: true }),
         secretAccessKey: config.get("S3_SECRET_ACCESS_KEY", { infer: true }),
