@@ -136,6 +136,12 @@ export function CheckoutForm() {
                 </p>
               </div>
             </div>
+            {data.items.some((line) => line.product.requiresPrescription) ? (
+              <p className="mt-3 text-muted-foreground text-sm">
+                Your cart has prescription items. After you place the order, upload your
+                prescription on the order page. A pharmacist checks it before the order is prepared.
+              </p>
+            ) : null}
           </CardContent>
         </Card>
 

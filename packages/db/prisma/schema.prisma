@@ -42,6 +42,8 @@ model User {
   orders        Order[]
   soldItems     OrderItem[]
   reviews       Review[]
+  prescriptions Prescription[] @relation("PrescriptionCustomer")
+  rxReviews     Prescription[] @relation("PrescriptionReviewer")
 
   @@map("user")
 }
@@ -311,6 +313,7 @@ model Order {
   note            String?       @db.VarChar(500)
   cancelReason    String?       @db.VarChar(300)
   items           OrderItem[]
+  prescriptions   Prescription[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
@@ -346,6 +349,39 @@ model OrderItem {
   @@index([sellerId, fulfillmentStatus])
   @@index([productId])
   @@map("order_item")
+}
+
+enum PrescriptionStatus {
+  pending
+  approved
+  rejected
+}
+
+// A prescription the customer uploads for an order with Rx items. The file lives
+// in the private bucket; reviewers see it through short-lived signed URLs.
+// An order may collect several (a rejected one, then a new upload); the newest counts.
+model Prescription {
+  id          String             @id @default(uuid(7)) @db.Uuid
+  orderId     String             @db.Uuid
+  order       Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId  String
+  customer    User               @relation("PrescriptionCustomer", fields: [customerId], references: [id], onDelete: Cascade)
+  // Object key in the private bucket: prescriptions/<orderId>/<uuid>.<ext>
+  key         String             @db.VarChar(300)
+  fileName    String             @db.VarChar(200)
+  contentType String             @db.VarChar(100)
+  size        Int
+  status      PrescriptionStatus @default(pending)
+  reviewNote  String?            @db.VarChar(500)
+  reviewerId  String?
+  reviewer    User?              @relation("PrescriptionReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewedAt  DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([orderId, createdAt])
+  @@index([status, createdAt])
+  @@map("prescription")
 }
 
 // One review per delivered order item (verified purchase).

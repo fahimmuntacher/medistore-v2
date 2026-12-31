@@ -5,6 +5,7 @@ import { cn } from "@medistore/ui/lib/utils";
 import {
   Boxes,
   ChartColumn,
+  FileCheck,
   LayoutGrid,
   type LucideIcon,
   Menu,
@@ -25,7 +26,7 @@ interface NavItem {
 
 const NAV: Record<AppRole, NavItem[]> = {
   customer: [],
-  pharmacist: [],
+  pharmacist: [{ label: "Prescriptions", href: "/dashboard/prescriptions", icon: FileCheck }],
   seller: [
     { label: "Overview", href: "/dashboard/seller", icon: ChartColumn },
     { label: "Orders", href: "/dashboard/seller/orders", icon: Receipt },
@@ -34,6 +35,7 @@ const NAV: Record<AppRole, NavItem[]> = {
   admin: [
     { label: "Overview", href: "/dashboard/admin", icon: ChartColumn },
     { label: "Orders", href: "/dashboard/admin/orders", icon: Receipt },
+    { label: "Prescriptions", href: "/dashboard/prescriptions", icon: FileCheck },
     { label: "Products", href: "/dashboard/admin/products", icon: Package },
     { label: "Users", href: "/dashboard/admin/users", icon: Users },
     { label: "Seller applications", href: "/dashboard/admin/sellers", icon: Store },

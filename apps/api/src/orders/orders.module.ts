@@ -6,11 +6,22 @@ import {
   SellerOrdersController,
 } from "./orders.controller";
 import { OrdersService } from "./orders.service";
+import {
+  OrderPrescriptionController,
+  PrescriptionReviewController,
+} from "./prescriptions.controller";
+import { PrescriptionsService } from "./prescriptions.service";
 
 @Module({
   imports: [AddressesModule],
-  controllers: [OrdersController, SellerOrdersController, AdminOrdersController],
-  providers: [OrdersService],
+  controllers: [
+    OrdersController,
+    OrderPrescriptionController,
+    SellerOrdersController,
+    AdminOrdersController,
+    PrescriptionReviewController,
+  ],
+  providers: [OrdersService, PrescriptionsService],
   exports: [OrdersService],
 })
 export class OrdersModule {}
