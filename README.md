@@ -33,8 +33,11 @@ Demo accounts (from the seed; emails land in Mailpit at http://localhost:8025):
 | Admin | `admin@medistore.local` | `SEED_ADMIN_PASSWORD` in `.env` |
 | Seller | `seller1@medistore.local` (also 2, 3) | `Seller12345!` |
 | Customer | `customer@medistore.local` | `Customer12345!` |
+| Pharmacist | `pharmacist@medistore.local` | `Pharmacist12345!` |
 
 New sign-ups must verify their email. Customers apply to sell from **My account**; an admin approves them under **Dashboard → Seller applications**.
+
+Orders with prescription (Rx) items wait as *Awaiting prescription*: the customer uploads one on the order page, and a pharmacist or admin approves or rejects it under **Dashboard → Prescriptions**. Sellers see the order only once it's approved. Files go to the private bucket and open through short-lived signed links.
 
 ## Scripts
 

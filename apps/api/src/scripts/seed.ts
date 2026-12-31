@@ -39,6 +39,7 @@ function env(name: string, fallback?: string): string {
 
 const SELLER_PASSWORD = "Seller12345!";
 const CUSTOMER_PASSWORD = "Customer12345!";
+const PHARMACIST_PASSWORD = "Pharmacist12345!";
 
 async function main() {
   const prisma = createPrismaClient(env("DATABASE_URL"));
@@ -70,6 +71,12 @@ async function main() {
       CUSTOMER_PASSWORD,
       "customer",
     );
+    await ensureUser(
+      "Demo Pharmacist",
+      "pharmacist@medistore.local",
+      PHARMACIST_PASSWORD,
+      "pharmacist",
+    );
 
     const sellerIds: string[] = [];
     for (const seller of sellers) {
@@ -100,6 +107,7 @@ async function main() {
     );
     console.log(`Sellers:  ${sellers.map((s) => s.email).join(", ")} / ${SELLER_PASSWORD}`);
     console.log(`Customer: customer@medistore.local / ${CUSTOMER_PASSWORD}`);
+    console.log(`Pharmacist: pharmacist@medistore.local / ${PHARMACIST_PASSWORD}`);
   } finally {
     await prisma.$disconnect();
   }
@@ -378,21 +386,24 @@ async function setupBuckets() {
       }),
     );
     try {
-      await s3.send(
-        new PutBucketCorsCommand({
-          Bucket: publicBucket,
-          CORSConfiguration: {
-            CORSRules: [
-              {
-                AllowedOrigins: [env("WEB_URL", "http://localhost:3100")],
-                AllowedMethods: ["PUT", "GET"],
-                AllowedHeaders: ["*"],
-                MaxAgeSeconds: 3600,
-              },
-            ],
-          },
-        }),
-      );
+      // Both buckets take browser uploads (product images, prescriptions).
+      for (const bucket of [publicBucket, env("S3_PRIVATE_BUCKET")]) {
+        await s3.send(
+          new PutBucketCorsCommand({
+            Bucket: bucket,
+            CORSConfiguration: {
+              CORSRules: [
+                {
+                  AllowedOrigins: [env("WEB_URL", "http://localhost:3100")],
+                  AllowedMethods: ["PUT", "GET"],
+                  AllowedHeaders: ["*"],
+                  MaxAgeSeconds: 3600,
+                },
+              ],
+            },
+          }),
+        );
+      }
     } catch (error) {
       console.warn(`Could not set bucket CORS (browser uploads may fail): ${String(error)}`);
     }

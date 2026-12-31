@@ -36,6 +36,7 @@ import {
   isFulfillable,
   rollUpStatus,
 } from "./order-state";
+import { canUploadPrescription, toPrescription } from "./prescription-view";
 
 const itemInclude = {
   seller: { select: { id: true, name: true, sellerProfile: { select: { shopName: true } } } },
@@ -45,6 +46,8 @@ const itemInclude = {
 const orderInclude = {
   customer: { select: { id: true, name: true, email: true } },
   items: { include: itemInclude, orderBy: { createdAt: "asc" } },
+  // Only the newest prescription counts.
+  prescriptions: { orderBy: { createdAt: "desc" }, take: 1 },
 } satisfies Prisma.OrderInclude;
 
 const summaryInclude = {
@@ -141,11 +144,14 @@ export class OrdersService {
         quantity,
       }));
 
+      // Orders with Rx items wait for an approved prescription before sellers see them.
+      const needsPrescription = items.some((item) => item.requiresPrescription);
+
       return tx.order.create({
         data: {
           number: newOrderNumber(),
           customerId: userId,
-          status: "placed",
+          status: needsPrescription ? "awaiting_rx" : "placed",
           paymentMethod: "cod",
           ...priceLines(items, shipping),
           shippingAddress,
@@ -430,6 +436,7 @@ export class OrdersService {
 
   private toOrder(row: OrderRow, viewer: Viewer): Order {
     const itemStatuses = row.items.map((item) => item.fulfillmentStatus);
+    const prescription = row.prescriptions[0] ?? null;
     return {
       id: row.id,
       number: row.number,
@@ -449,6 +456,10 @@ export class OrdersService {
         viewer === "customer"
           ? customerCanCancel(row.status, itemStatuses)
           : adminCanCancel(row.status, itemStatuses),
+      needsPrescription: row.items.some((item) => item.requiresPrescription),
+      prescription: prescription ? toPrescription(prescription) : null,
+      canUploadPrescription:
+        viewer === "customer" && canUploadPrescription(row.status, prescription?.status ?? null),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };

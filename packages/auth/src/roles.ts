@@ -32,8 +32,7 @@ export type AppRole = keyof typeof roles;
 export const DASHBOARD_HOME: Record<AppRole, string> = {
   customer: "/account",
   seller: "/dashboard/seller",
-  // The prescription review queue arrives in Phase 4.
-  pharmacist: "/account",
+  pharmacist: "/dashboard/prescriptions",
   admin: "/dashboard/admin",
 };
 

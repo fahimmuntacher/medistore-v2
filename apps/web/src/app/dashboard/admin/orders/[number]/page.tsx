@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AdminItemActions } from "@/components/admin/admin-item-actions";
 import { CancelOrderButton } from "@/components/orders/cancel-order";
 import { OrderDetail } from "@/components/orders/order-detail";
+import { PrescriptionCard } from "@/components/orders/prescription-card";
 import { userApi } from "@/lib/api-server";
 import { requireRole } from "@/lib/session";
 
@@ -31,6 +32,7 @@ export default async function AdminOrderPage({ params }: Props) {
       >
         ← All orders
       </Link>
+      {order.needsPrescription ? <PrescriptionCard order={order} asStaff /> : null}
       <OrderDetail
         order={order}
         showCustomer

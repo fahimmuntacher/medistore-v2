@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { orderAddressSchema } from "./address.js";
 import { idSchema, isoDateTime, paginated, paginationQuery } from "./common.js";
+import { prescriptionBaseSchema, prescriptionSchema } from "./prescription.js";
 
 export const ORDER_STATUSES = [
   "pending_payment",
@@ -150,6 +151,12 @@ export const orderSchema = z.object({
   items: z.array(orderItemSchema),
   /** Whether the viewer may cancel the whole order now. */
   canCancel: z.boolean(),
+  /** True when any item needs a prescription. */
+  needsPrescription: z.boolean(),
+  /** The newest prescription uploaded for this order, if any. */
+  prescription: prescriptionSchema.nullable(),
+  /** Whether the customer may upload a (new) prescription now. */
+  canUploadPrescription: z.boolean(),
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
 });
@@ -193,3 +200,22 @@ export type SellerOrder = z.output<typeof sellerOrderSchema>;
 
 export const sellerOrderListSchema = paginated(sellerOrderSchema);
 export type SellerOrderList = z.output<typeof sellerOrderListSchema>;
+
+/** A prescription in the review queue, with the order it belongs to. */
+export const prescriptionReviewItemSchema = prescriptionBaseSchema.extend({
+  order: z.object({
+    number: z.string(),
+    status: orderStatusSchema,
+    createdAt: isoDateTime,
+    customer: personSchema,
+    /** The items the prescription has to cover. */
+    rxItems: z.array(z.object({ productName: z.string(), quantity: z.int() })),
+  }),
+  reviewer: z.object({ id: z.string(), name: z.string() }).nullable(),
+});
+export type PrescriptionReviewItem = z.output<typeof prescriptionReviewItemSchema>;
+
+export const prescriptionReviewListSchema = paginated(
+  prescriptionReviewItemSchema.meta({ id: "PrescriptionReviewItem" }),
+);
+export type PrescriptionReviewList = z.output<typeof prescriptionReviewListSchema>;

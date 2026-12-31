@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CancelOrderButton } from "@/components/orders/cancel-order";
 import { OrderDetail } from "@/components/orders/order-detail";
+import { PrescriptionCard } from "@/components/orders/prescription-card";
 import { ReviewDialog } from "@/components/reviews/review-dialog";
 import { userApi } from "@/lib/api-server";
 import { requireRole } from "@/lib/session";
@@ -36,8 +37,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <CircleCheck />
           <AlertTitle>Thank you! Your order is placed.</AlertTitle>
           <AlertDescription>
-            The pharmacies will prepare it now. Pay in cash when it arrives. You can follow its
-            progress on this page.
+            {order.status === "awaiting_rx"
+              ? "Upload your prescription below. Once a pharmacist approves it, the pharmacies prepare your order. Pay in cash when it arrives."
+              : "The pharmacies will prepare it now. Pay in cash when it arrives. You can follow its progress on this page."}
           </AlertDescription>
         </Alert>
       ) : (
@@ -48,6 +50,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           ← All orders
         </Link>
       )}
+      {order.needsPrescription ? <PrescriptionCard order={order} /> : null}
       <OrderDetail
         order={order}
         actions={order.canCancel ? <CancelOrderButton number={order.number} /> : null}

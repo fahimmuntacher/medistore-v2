@@ -8,7 +8,14 @@ import {
   TableRow,
 } from "@medistore/ui/components/table";
 import { cn } from "@medistore/ui/lib/utils";
-import { formatMoney, LOW_STOCK_THRESHOLD, OVERVIEW_RANGES } from "@medistore/validators";
+import {
+  formatMoney,
+  LOW_STOCK_THRESHOLD,
+  ORDER_STATUS_LABELS,
+  type OrderStatus,
+  OVERVIEW_RANGES,
+} from "@medistore/validators";
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 export function RangeTabs({ days, basePath }: { days: number; basePath: string }) {
@@ -38,18 +45,43 @@ export function StatTile({
   value,
   hint,
   href,
+  icon: Icon,
+  tone = "default",
 }: {
   label: string;
   value: string;
   hint?: string;
   href?: string;
+  icon?: LucideIcon;
+  /** "attention" marks a number that waits on someone (pending reviews, open applications). */
+  tone?: "default" | "attention";
 }) {
   const body = (
-    <Card className={cn("h-full gap-1 py-4", href && "transition-shadow hover:shadow-md")}>
-      <CardContent className="space-y-1 px-4">
-        <p className="text-muted-foreground text-sm">{label}</p>
-        <p className="font-semibold text-2xl">{value}</p>
-        {hint ? <p className="text-muted-foreground text-xs">{hint}</p> : null}
+    <Card
+      className={cn(
+        "h-full gap-1 py-4",
+        href && "transition-shadow hover:shadow-md",
+        tone === "attention" && "border-amber-500/40",
+      )}
+    >
+      <CardContent className="flex items-start justify-between gap-3 px-4">
+        <div className="min-w-0 space-y-1">
+          <p className="text-muted-foreground text-sm">{label}</p>
+          <p className="font-semibold text-2xl tabular-nums">{value}</p>
+          {hint ? <p className="text-muted-foreground text-xs">{hint}</p> : null}
+        </div>
+        {Icon ? (
+          <span
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center rounded-lg",
+              tone === "attention"
+                ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                : "bg-primary/10 text-primary",
+            )}
+          >
+            <Icon className="size-4" aria-hidden />
+          </span>
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -61,6 +93,54 @@ export function StatTile({
     body
   );
 }
+
+/**
+ * Order counts by status in pipeline order, each one a link to that filtered list.
+ * Statuses with no orders still show, so the row keeps its shape.
+ */
+export function StatusPipeline({
+  counts,
+  href,
+}: {
+  counts: { status: OrderStatus; count: number }[];
+  href: (status: OrderStatus) => string;
+}) {
+  const byStatus = new Map(counts.map((row) => [row.status, row.count]));
+  return (
+    <nav
+      aria-label="Orders by status"
+      className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
+    >
+      {PIPELINE.map((status) => {
+        const count = byStatus.get(status) ?? 0;
+        return (
+          <Link
+            key={status}
+            href={href(status)}
+            className={cn(
+              "rounded-lg border bg-card px-3 py-2 transition-colors hover:border-primary",
+              status === "awaiting_rx" && count > 0 && "border-amber-500/50",
+            )}
+          >
+            <span className="block font-semibold text-lg tabular-nums">{count}</span>
+            <span className="block truncate text-muted-foreground text-xs">
+              {ORDER_STATUS_LABELS[status]}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+const PIPELINE: OrderStatus[] = [
+  "awaiting_rx",
+  "placed",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+];
 
 /** Horizontal bars with the value at the tip; one hue, longest first. */
 export function BarList({

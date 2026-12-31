@@ -6,6 +6,7 @@ export * from "./common.js";
 export * from "./dashboard.js";
 export * from "./money.js";
 export * from "./order.js";
+export * from "./prescription.js";
 export * from "./product.js";
 export * from "./review.js";
 export * from "./seller.js";
