@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@medistore/ui/components/card";
 import { formatMoney } from "@medistore/validators";
+import { Banknote, ClipboardList, Package, Receipt } from "lucide-react";
 import type { Metadata } from "next";
 import {
   LowStockCard,
@@ -8,6 +9,7 @@ import {
   StatTile,
   TopProductsCard,
 } from "@/components/dashboard/overview-parts";
+import { PageHeader } from "@/components/dashboard/page-header";
 import { SalesChart } from "@/components/dashboard/sales-chart";
 import { userApi } from "@/lib/api-server";
 import { requireRole } from "@/lib/session";
@@ -26,32 +28,40 @@ export default async function SellerOverviewPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-semibold text-2xl">Overview</h1>
-          <p className="text-muted-foreground text-sm">Your items only, excluding cancellations.</p>
-        </div>
-        <RangeTabs days={days} basePath="/dashboard/seller" />
-      </div>
+      <PageHeader
+        title="Overview"
+        description="Your items only, excluding cancellations."
+        actions={<RangeTabs days={days} basePath="/dashboard/seller" />}
+      />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile label="Sales" value={formatMoney(totals.salesMinor)} hint={`Last ${days} days`} />
+        <StatTile
+          label="Sales"
+          value={formatMoney(totals.salesMinor)}
+          hint={`Last ${days} days`}
+          icon={Banknote}
+        />
         <StatTile
           label="Orders"
           value={totals.orders.toLocaleString("en")}
           hint={`${totals.unitsSold} units sold`}
+          href="/dashboard/seller/orders"
+          icon={Receipt}
         />
         <StatTile
           label="Items to fulfil"
           value={totals.openItems.toLocaleString("en")}
           hint="Pending or processing"
           href="/dashboard/seller/orders?status=pending"
+          icon={ClipboardList}
+          tone={totals.openItems > 0 ? "attention" : "default"}
         />
         <StatTile
           label="Products listed"
           value={totals.activeProducts.toLocaleString("en")}
           hint={`${totals.lowStock} low on stock`}
           href="/dashboard/seller/products"
+          icon={Package}
         />
       </div>
 

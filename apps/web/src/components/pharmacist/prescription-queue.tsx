@@ -29,6 +29,7 @@ import {
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -43,6 +44,7 @@ const PAGE_SIZE = 20;
 /** The pharmacist's queue: open each file, then approve it or reject it with a reason. */
 export function PrescriptionQueue({ canOpenOrders }: { canOpenOrders: boolean }) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [{ status, page }, setParams] = useQueryStates({
     status: parseAsStringLiteral(PRESCRIPTION_STATUSES).withDefault("pending"),
     page: parseAsInteger.withDefault(1),
@@ -76,6 +78,8 @@ export function PrescriptionQueue({ canOpenOrders }: { canOpenOrders: boolean })
       );
       setRejecting(null);
       await queryClient.invalidateQueries({ queryKey: ["prescriptions"] });
+      // The counts above the queue are rendered on the server.
+      router.refresh();
     },
     onError: async (error) => {
       toast.error(error.message);

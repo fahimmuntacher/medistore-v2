@@ -1,6 +1,7 @@
 import { buttonVariants } from "@medistore/ui/components/button";
 import { Input } from "@medistore/ui/components/input";
-import { Search } from "lucide-react";
+import { cn } from "@medistore/ui/lib/utils";
+import { FileUp, Search } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { getMenus } from "@/lib/site";
@@ -40,6 +41,12 @@ export async function SiteHeader() {
             className="pl-9"
           />
         </Form>
+        <Link
+          href="/account/prescriptions"
+          className={cn(buttonVariants({ variant: "outline" }), "hidden lg:inline-flex")}
+        >
+          <FileUp /> Upload prescription
+        </Link>
         <ThemeToggle />
         <CartButton />
         <UserMenu />
