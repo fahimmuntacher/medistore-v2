@@ -107,13 +107,9 @@ const AREA_LABELS: Record<DashboardArea, string> = {
   admin: "Admin",
 };
 
-/** The sidebar's label for the area, as a small pill above the links. */
-export function AreaBadge({ area }: { area: DashboardArea }) {
-  return (
-    <span className="rounded-md bg-sidebar-accent px-2 py-0.5 font-medium text-sidebar-accent-foreground text-xs">
-      {AREA_LABELS[area]}
-    </span>
-  );
+/** Which area this is, for the top bar. */
+export function AreaLabel({ area, className }: { area: DashboardArea; className?: string }) {
+  return <p className={cn("font-medium text-sm", className)}>{AREA_LABELS[area]}</p>;
 }
 
 export function DashboardNav({
@@ -139,14 +135,14 @@ export function DashboardNav({
       {NAV[area].map((group) => (
         <div key={group.title ?? "main"} className="space-y-1">
           {group.title ? (
-            <p className="px-3 pb-1 font-medium text-muted-foreground text-xs">{group.title}</p>
+            <p className="px-3 pb-1 text-sidebar-foreground/70 text-xs">{group.title}</p>
           ) : null}
           {group.items.map((item) => (
             <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
           ))}
         </div>
       ))}
-      <div className="space-y-1 border-t pt-4">
+      <div className="space-y-1 border-sidebar-border border-t pt-4">
         {crossLink ? (
           <NavLink item={crossLink} pathname={pathname} onNavigate={onNavigate} />
         ) : null}
@@ -177,10 +173,10 @@ function NavLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-sm transition-colors",
+        "flex items-center gap-3 rounded-md px-3 py-2 font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-sidebar-ring",
         active
           ? "bg-sidebar-accent text-sidebar-accent-foreground"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
       )}
     >
       <Icon className="size-4 shrink-0" aria-hidden />
@@ -199,9 +195,12 @@ export function MobileDashboardNav({ area, role }: { area: DashboardArea; role: 
           <Menu />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-72 overflow-y-auto bg-sidebar p-4">
+      <SheetContent
+        side="left"
+        className="w-72 overflow-y-auto border-sidebar-border bg-sidebar p-4 text-sidebar-accent-foreground"
+      >
         <SheetTitle className="sr-only">{AREA_LABELS[area]} menu</SheetTitle>
-        <Logo className="mb-6" />
+        <Logo className="mb-6" inverted />
         <DashboardNav area={area} role={role} onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>

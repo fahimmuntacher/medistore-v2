@@ -364,8 +364,9 @@ export function AdminProductsBrowser() {
                         <ProductImage
                           url={product.image?.url}
                           alt=""
-                          className="size-14 shrink-0"
-                          sizes="56px"
+                          form={product.dosageForm}
+                          className="size-11 shrink-0"
+                          sizes="44px"
                         />
                         <div className="min-w-0">
                           <p className="truncate font-medium">{product.name}</p>
@@ -392,14 +393,14 @@ export function AdminProductsBrowser() {
                       <div className="flex items-center gap-2">
                         <span className="tabular-nums">{product.stock}</span>
                         {product.stock === 0 ? (
-                          <Badge variant="destructive">Out</Badge>
+                          <Badge variant="danger">Out</Badge>
                         ) : isLowStock ? (
-                          <Badge variant="secondary">Low</Badge>
+                          <Badge variant="warning">Low</Badge>
                         ) : null}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={product.isActive ? "default" : "secondary"}>
+                      <Badge variant={product.isActive ? "success" : "secondary"}>
                         {product.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </TableCell>

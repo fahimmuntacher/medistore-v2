@@ -138,7 +138,13 @@ export function SellerProductsTable() {
             {data?.items.map((product) => (
               <TableRow key={product.id}>
                 <TableCell>
-                  <ProductImage url={product.image?.url} alt="" sizes="48px" className="size-12" />
+                  <ProductImage
+                    url={product.image?.url}
+                    alt=""
+                    form={product.dosageForm}
+                    sizes="48px"
+                    className="size-12"
+                  />
                 </TableCell>
                 <TableCell>
                   <p className="font-medium">
@@ -164,7 +170,7 @@ export function SellerProductsTable() {
                 <TableCell>
                   <div className="flex flex-wrap gap-1">
                     {product.isActive ? (
-                      <Badge variant="secondary">Listed</Badge>
+                      <Badge variant="success">Listed</Badge>
                     ) : (
                       <Badge variant="outline">Hidden</Badge>
                     )}

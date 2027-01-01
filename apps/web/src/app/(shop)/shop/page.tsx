@@ -70,7 +70,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <section className="min-w-0 flex-1">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="font-semibold text-2xl">{title}</h1>
+              <h1 className="font-semibold text-2xl tracking-tight">{title}</h1>
               <p className="text-muted-foreground text-sm">
                 {result.total} {result.total === 1 ? "product" : "products"}
               </p>

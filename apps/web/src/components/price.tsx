@@ -11,14 +11,16 @@ export function Price({
   className?: string;
 }) {
   if (salePriceMinor === null) {
-    return <span className={cn("font-semibold", className)}>{formatMoney(priceMinor)}</span>;
+    return (
+      <span className={cn("font-semibold tabular-nums", className)}>{formatMoney(priceMinor)}</span>
+    );
   }
   const off = Math.round((1 - salePriceMinor / priceMinor) * 100);
   return (
     <span className={cn("flex flex-wrap items-baseline gap-x-2", className)}>
-      <span className="font-semibold text-primary">{formatMoney(salePriceMinor)}</span>
+      <span className="font-semibold">{formatMoney(salePriceMinor)}</span>
       <s className="text-muted-foreground text-sm">{formatMoney(priceMinor)}</s>
-      <span className="font-medium text-destructive text-xs">{off}% off</span>
+      <span className="font-medium text-primary text-xs">{off}% off</span>
     </span>
   );
 }

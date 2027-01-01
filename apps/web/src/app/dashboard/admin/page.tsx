@@ -1,10 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@medistore/ui/components/card";
-import { formatMoney, ORDER_STATUS_LABELS } from "@medistore/validators";
+import { formatMoney } from "@medistore/validators";
 import { Banknote, FileCheck, Receipt, Store, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  BarList,
   LowStockCard,
   parseDays,
   RangeTabs,
@@ -42,7 +41,7 @@ export default async function AdminOverviewPage({ searchParams }: Props) {
         actions={<RangeTabs days={days} basePath="/dashboard/admin" />}
       />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 2xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 max-lg:[&>:first-child]:col-span-2 lg:grid-cols-5">
         <StatTile
           label="Sales"
           value={formatMoney(totals.salesMinor)}
@@ -59,7 +58,7 @@ export default async function AdminOverviewPage({ searchParams }: Props) {
         <StatTile
           label="Customers"
           value={totals.customers.toLocaleString("en")}
-          hint={`${totals.sellers} sellers · ${totals.activeProducts} products listed`}
+          hint={`${totals.sellers} sellers, ${totals.activeProducts} products`}
           href="/dashboard/admin/users"
           icon={Users}
         />
@@ -89,29 +88,14 @@ export default async function AdminOverviewPage({ searchParams }: Props) {
         />
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
-        <Card>
-          <CardHeader>
-            <CardTitle>Sales per day</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <SalesChart points={data.salesByDay} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Orders by status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <BarList
-              rows={data.ordersByStatus.map((row) => ({
-                label: ORDER_STATUS_LABELS[row.status],
-                value: row.count,
-              }))}
-            />
-          </CardContent>
-        </Card>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Sales per day</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SalesChart points={data.salesByDay} />
+        </CardContent>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <TopProductsCard products={data.topProducts} />
