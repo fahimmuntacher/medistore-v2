@@ -13,7 +13,6 @@ import type {
   PresignPrescriptionInput,
   PrivateUpload,
 } from "@medistore/validators";
-import { prescriptionKeyPrefix } from "@medistore/validators";
 import { Injectable, Logger, OnModuleDestroy } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Env } from "../config/env";
@@ -102,12 +101,12 @@ export class StorageService implements OnModuleDestroy {
     };
   }
 
-  /** A presigned PUT for one prescription file, into the private bucket under the order's prefix. */
+  /** A presigned PUT for one prescription file, into the private bucket under `prefix`. */
   async presignPrescription(
-    orderId: string,
+    prefix: string,
     input: PresignPrescriptionInput,
   ): Promise<PrivateUpload> {
-    const key = `${prescriptionKeyPrefix(orderId)}${randomUUID()}.${PRESCRIPTION_EXTENSIONS[input.contentType]}`;
+    const key = `${prefix}${randomUUID()}.${PRESCRIPTION_EXTENSIONS[input.contentType]}`;
     const command = new PutObjectCommand({
       Bucket: this.privateBucket,
       Key: key,
@@ -139,6 +138,15 @@ export class StorageService implements OnModuleDestroy {
       if (status === 404 || status === 403) return null;
       throw error;
     }
+  }
+
+  /** The bytes of a private object. Callers check its size first. */
+  async readPrivateObject(key: string): Promise<Uint8Array> {
+    const object = await this.client.send(
+      new GetObjectCommand({ Bucket: this.privateBucket, Key: key }),
+    );
+    if (!object.Body) throw new Error("Empty response from object storage");
+    return object.Body.transformToByteArray();
   }
 
   /** A short-lived link that opens a private file inline under its original name. */

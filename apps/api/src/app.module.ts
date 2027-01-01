@@ -16,6 +16,7 @@ import { OrdersModule } from "./orders/orders.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { ProductsModule } from "./products/products.module";
 import { ReviewsModule } from "./reviews/reviews.module";
+import { ScansModule } from "./scans/scans.module";
 import { SellersModule } from "./sellers/sellers.module";
 import { SiteModule } from "./site/site.module";
 import { StorageModule } from "./storage/storage.module";
@@ -56,6 +57,7 @@ import { StorageModule } from "./storage/storage.module";
     CartModule,
     OrdersModule,
     ReviewsModule,
+    ScansModule,
     DashboardModule,
   ],
   providers: [

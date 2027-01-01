@@ -9,5 +9,6 @@ export * from "./order.js";
 export * from "./prescription.js";
 export * from "./product.js";
 export * from "./review.js";
+export * from "./scan.js";
 export * from "./seller.js";
 export * from "./site.js";

@@ -772,6 +772,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/prescription-scans/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ScansController_presign_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prescription-scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ScansController_list_v1"];
+        put?: never;
+        post: operations["ScansController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prescription-scans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ScansController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prescription-scans/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ScansController_file_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -1239,6 +1303,8 @@ export interface components {
              */
             paymentMethod: "cod";
             note?: string;
+            /** Format: uuid */
+            scanId?: string;
         };
         OrderAddress: {
             recipient: string;
@@ -1436,12 +1502,29 @@ export interface components {
                 rxItems: {
                     productName: string;
                     quantity: number;
+                    onPrescription: boolean | null;
                 }[];
             };
+            scan: {
+                reader: string | null;
+                lines: components["schemas"]["ReviewScanLine"][];
+            } | null;
             reviewer: {
                 id: string;
                 name: string;
             } | null;
+        };
+        ReviewScanLine: {
+            /** Format: uuid */
+            id: string;
+            rawText: string;
+            name: string;
+            strength: string | null;
+            dosageForm: ("tablet" | "capsule" | "syrup" | "suspension" | "injection" | "cream" | "ointment" | "gel" | "drops" | "inhaler" | "powder" | "sachet" | "suppository" | "solution" | "spray" | "device" | "other") | null;
+            directions: string | null;
+            confidence: number;
+            reviewedName: string | null;
+            reviewedStrength: string | null;
         };
         PrescriptionReviewListDto: {
             items: components["schemas"]["PrescriptionReviewItem"][];
@@ -1454,6 +1537,12 @@ export interface components {
             /** @enum {string} */
             decision: "approve" | "reject";
             note?: string;
+            lines?: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                strength: string | null;
+            }[];
         };
         PrescriptionReviewItemDto: {
             /** Format: uuid */
@@ -1481,8 +1570,13 @@ export interface components {
                 rxItems: {
                     productName: string;
                     quantity: number;
+                    onPrescription: boolean | null;
                 }[];
             };
+            scan: {
+                reader: string | null;
+                lines: components["schemas"]["ReviewScanLine"][];
+            } | null;
             reviewer: {
                 id: string;
                 name: string;
@@ -1530,6 +1624,85 @@ export interface components {
         UpdateReviewDto: {
             rating: number;
             comment?: string;
+        };
+        PresignScanDto: {
+            /** @enum {string} */
+            contentType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+            size: number;
+        };
+        CreateScanDto: {
+            key: string;
+            fileName: string;
+        };
+        ScanLine: {
+            /** Format: uuid */
+            id: string;
+            rawText: string;
+            name: string;
+            strength: string | null;
+            dosageForm: ("tablet" | "capsule" | "syrup" | "suspension" | "injection" | "cream" | "ointment" | "gel" | "drops" | "inhaler" | "powder" | "sachet" | "suppository" | "solution" | "spray" | "device" | "other") | null;
+            directions: string | null;
+            confidence: number;
+            matches: components["schemas"]["ScanMatch"][];
+        };
+        ScanMatch: {
+            product: components["schemas"]["ProductSummary"];
+            /** @enum {string} */
+            strength: "same" | "different" | "unknown";
+            suggested: boolean;
+        };
+        ProductSummary: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: string;
+            genericName: string;
+            strength: string | null;
+            /** @enum {string} */
+            dosageForm: "tablet" | "capsule" | "syrup" | "suspension" | "injection" | "cream" | "ointment" | "gel" | "drops" | "inhaler" | "powder" | "sachet" | "suppository" | "solution" | "spray" | "device" | "other";
+            manufacturer: string;
+            requiresPrescription: boolean;
+            priceMinor: number;
+            salePriceMinor: number | null;
+            stock: number;
+            isActive: boolean;
+            image: components["schemas"]["ProductImage"] | null;
+            category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+            };
+            sellerName: string;
+            rating: components["schemas"]["RatingSummary"];
+        };
+        ScanDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "processing" | "ready" | "failed";
+            fileName: string;
+            contentType: string;
+            reader: string | null;
+            failureReason: string | null;
+            lines: components["schemas"]["ScanLine"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ScanSummary: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "processing" | "ready" | "failed";
+            fileName: string;
+            lineCount: number;
+            orderNumber: string | null;
+            prescriptionStatus: ("pending" | "approved" | "rejected") | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ScanListDto: {
+            items: components["schemas"]["ScanSummary"][];
         };
         SalesPoint: {
             date: string;
@@ -3085,6 +3258,112 @@ export interface operations {
         requestBody?: never;
         responses: {
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScansController_presign_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresignScanDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateUploadDto_Output"];
+                };
+            };
+        };
+    };
+    ScansController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanListDto"];
+                };
+            };
+        };
+    };
+    ScansController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateScanDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanDto"];
+                };
+            };
+        };
+    };
+    ScansController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanDto"];
+                };
+            };
+        };
+    };
+    ScansController_file_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect to the file */
+            302: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -6,14 +6,10 @@ import type {
   PrescriptionReviewList,
   PresignPrescriptionInput,
   PrivateUpload,
-  ReviewPrescriptionInput,
+  ReviewedLineInput,
   SubmitPrescriptionInput,
 } from "@medistore/validators";
-import {
-  MAX_PRESCRIPTION_BYTES,
-  PRESCRIPTION_CONTENT_TYPES,
-  prescriptionKeyPrefix,
-} from "@medistore/validators";
+import { prescriptionKeyPrefix, type reviewPrescriptionInput } from "@medistore/validators";
 import {
   BadRequestException,
   ConflictException,
@@ -22,9 +18,12 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import type { z } from "zod";
 import type { Env } from "../config/env";
 import { MailService } from "../mail/mail.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { isStrongMatch, parseCandidates } from "../scans/match";
+import { assertUploadedFile } from "../storage/prescription-file";
 import { StorageService } from "../storage/storage.service";
 import { canMoveOrder } from "./order-state";
 import { OrdersService } from "./orders.service";
@@ -32,6 +31,7 @@ import { canUploadPrescription, toPrescription } from "./prescription-view";
 
 const reviewInclude = {
   reviewer: { select: { id: true, name: true } },
+  scan: { select: { reader: true, lines: { orderBy: { position: "asc" } } } },
   order: {
     select: {
       number: true,
@@ -40,7 +40,7 @@ const reviewInclude = {
       customer: { select: { id: true, name: true, email: true } },
       items: {
         where: { requiresPrescription: true },
-        select: { productName: true, quantity: true },
+        select: { productId: true, productName: true, quantity: true },
         orderBy: { createdAt: "asc" },
       },
     },
@@ -74,7 +74,7 @@ export class PrescriptionsService {
   ): Promise<PrivateUpload> {
     const order = await this.customerOrder(userId, number);
     this.assertCanUpload(order.status, order.latest);
-    return this.storage.presignPrescription(order.id, input);
+    return this.storage.presignPrescription(prescriptionKeyPrefix(order.id), input);
   }
 
   /**
@@ -84,22 +84,11 @@ export class PrescriptionsService {
    */
   async submit(userId: string, number: string, input: SubmitPrescriptionInput): Promise<Order> {
     const order = await this.customerOrder(userId, number);
-    if (
-      !input.key.startsWith(prescriptionKeyPrefix(order.id)) ||
-      input.key.includes("..") ||
-      input.key.includes("//")
-    ) {
-      throw new BadRequestException("That upload doesn't belong to this order");
-    }
-    const info = await this.storage.privateObjectInfo(input.key);
-    if (!info) throw new BadRequestException("The file wasn't uploaded. Try again.");
-    if (info.size > MAX_PRESCRIPTION_BYTES) {
-      throw new BadRequestException("Prescriptions must be 10 MB or smaller");
-    }
-    const contentType = info.contentType ?? "";
-    if (!(PRESCRIPTION_CONTENT_TYPES as readonly string[]).includes(contentType)) {
-      throw new BadRequestException("Upload a JPEG, PNG or WebP image, or a PDF");
-    }
+    const { contentType, size } = await assertUploadedFile(
+      this.storage,
+      prescriptionKeyPrefix(order.id),
+      input.key,
+    );
 
     await this.prisma.$transaction(async (tx) => {
       // Locked so two uploads at once can't both start a review.
@@ -119,7 +108,7 @@ export class PrescriptionsService {
           key: input.key,
           fileName: input.fileName,
           contentType,
-          size: info.size,
+          size,
         },
       });
     });
@@ -177,7 +166,7 @@ export class PrescriptionsService {
   async review(
     reviewerId: string,
     id: string,
-    input: ReviewPrescriptionInput,
+    input: z.output<typeof reviewPrescriptionInput>,
   ): Promise<PrescriptionReviewItem> {
     const target = await this.prisma.prescription.findUnique({
       where: { id },
@@ -204,6 +193,8 @@ export class PrescriptionsService {
       if (order.status !== "awaiting_rx") {
         throw new ConflictException("The order is no longer waiting on a prescription");
       }
+
+      if (input.lines) await saveReviewedLines(tx, prescription.scanId, input.lines);
 
       const approve = input.decision === "approve";
       await tx.prescription.update({
@@ -281,7 +272,32 @@ export class PrescriptionsService {
   }
 }
 
+/** Records what each line really says. Lines must belong to this prescription's scan. */
+async function saveReviewedLines(
+  tx: Prisma.TransactionClient,
+  scanId: string | null,
+  lines: ReviewedLineInput[],
+) {
+  for (const line of lines) {
+    const { count } = scanId
+      ? await tx.prescriptionScanLine.updateMany({
+          where: { id: line.id, scanId },
+          data: { reviewedName: line.name, reviewedStrength: line.strength },
+        })
+      : { count: 0 };
+    if (count === 0) throw new BadRequestException("That line isn't on this prescription");
+  }
+}
+
 function toReviewItem(row: ReviewRow): PrescriptionReviewItem {
+  const { scan } = row;
+  const matched = new Set(
+    scan?.lines.flatMap((line) =>
+      parseCandidates(line.candidates)
+        .filter(isStrongMatch)
+        .map((candidate) => candidate.productId),
+    ),
+  );
   return {
     ...toPrescription(row),
     order: {
@@ -289,7 +305,25 @@ function toReviewItem(row: ReviewRow): PrescriptionReviewItem {
       status: row.order.status,
       createdAt: row.order.createdAt,
       customer: row.order.customer,
-      rxItems: row.order.items,
+      rxItems: row.order.items.map(({ productId, productName, quantity }) => ({
+        productName,
+        quantity,
+        onPrescription: scan ? productId !== null && matched.has(productId) : null,
+      })),
+    },
+    scan: scan && {
+      reader: scan.reader,
+      lines: scan.lines.map((line) => ({
+        id: line.id,
+        rawText: line.rawText,
+        name: line.name,
+        strength: line.strength,
+        dosageForm: line.dosageForm,
+        directions: line.directions,
+        confidence: line.confidence,
+        reviewedName: line.reviewedName,
+        reviewedStrength: line.reviewedStrength,
+      })),
     },
     reviewer: row.reviewer,
   };

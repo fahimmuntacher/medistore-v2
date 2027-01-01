@@ -42,8 +42,9 @@ model User {
   orders        Order[]
   soldItems     OrderItem[]
   reviews       Review[]
-  prescriptions Prescription[] @relation("PrescriptionCustomer")
-  rxReviews     Prescription[] @relation("PrescriptionReviewer")
+  prescriptions Prescription[]     @relation("PrescriptionCustomer")
+  rxReviews     Prescription[]     @relation("PrescriptionReviewer")
+  rxScans       PrescriptionScan[]
 
   @@map("user")
 }
@@ -295,14 +296,14 @@ enum FulfillmentStatus {
 }
 
 model Order {
-  id              String        @id @default(uuid(7)) @db.Uuid
+  id              String         @id @default(uuid(7)) @db.Uuid
   // Human-readable, e.g. MS-261014-7KQ2M.
-  number          String        @unique @db.VarChar(20)
+  number          String         @unique @db.VarChar(20)
   customerId      String
-  customer        User          @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  status          OrderStatus   @default(placed)
-  paymentMethod   PaymentMethod @default(cod)
-  paymentStatus   PaymentStatus @default(unpaid)
+  customer        User           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  status          OrderStatus    @default(placed)
+  paymentMethod   PaymentMethod  @default(cod)
+  paymentStatus   PaymentStatus  @default(unpaid)
   // Amounts in minor units. subtotal is at list price; discount is the sale savings.
   subtotalMinor   Int
   discountMinor   Int
@@ -310,12 +311,12 @@ model Order {
   totalMinor      Int
   // Snapshot of the address at checkout (validators: orderAddressSchema).
   shippingAddress Json
-  note            String?       @db.VarChar(500)
-  cancelReason    String?       @db.VarChar(300)
+  note            String?        @db.VarChar(500)
+  cancelReason    String?        @db.VarChar(300)
   items           OrderItem[]
   prescriptions   Prescription[]
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   @@index([customerId, createdAt])
   @@index([status, createdAt])
@@ -376,12 +377,66 @@ model Prescription {
   reviewerId  String?
   reviewer    User?              @relation("PrescriptionReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
   reviewedAt  DateTime?
+  // The scan this file came from, when the customer scanned it before ordering.
+  scanId      String?            @unique @db.Uuid
+  scan        PrescriptionScan?  @relation(fields: [scanId], references: [id], onDelete: SetNull)
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
 
   @@index([orderId, createdAt])
   @@index([status, createdAt])
   @@map("prescription")
+}
+
+enum ScanStatus {
+  processing
+  ready
+  failed
+}
+
+// A prescription photo read by the AI service (apps/ai) before there is an order.
+model PrescriptionScan {
+  id            String                 @id @default(uuid(7)) @db.Uuid
+  customerId    String
+  customer      User                   @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  // Object key in the private bucket: prescriptions/scans/<customerId>/<uuid>.<ext>
+  key           String                 @unique @db.VarChar(300)
+  fileName      String                 @db.VarChar(200)
+  contentType   String                 @db.VarChar(100)
+  size          Int
+  status        ScanStatus             @default(processing)
+  // Which reader produced the lines ("demo", later a model id).
+  reader        String?                @db.VarChar(100)
+  failureReason String?                @db.VarChar(300)
+  lines         PrescriptionScanLine[]
+  prescription  Prescription?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  @@index([customerId, createdAt])
+  @@map("prescription_scan")
+}
+
+// One medicine on the prescription: what the reader saw, and what a pharmacist says it is.
+model PrescriptionScanLine {
+  id               String           @id @default(uuid(7)) @db.Uuid
+  scanId           String           @db.Uuid
+  scan             PrescriptionScan @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  position         Int
+  rawText          String           @db.VarChar(300)
+  name             String           @db.VarChar(160)
+  strength         String?          @db.VarChar(60)
+  dosageForm       DosageForm?
+  directions       String?          @db.VarChar(200)
+  confidence       Float
+  // Catalog matches, best first (scans/match.ts: Candidate[]).
+  candidates       Json
+  // Set at review. Kept beside the reader's values, so its mistakes can be measured.
+  reviewedName     String?          @db.VarChar(160)
+  reviewedStrength String?          @db.VarChar(60)
+
+  @@unique([scanId, position])
+  @@map("prescription_scan_line")
 }
 
 // One review per delivered order item (verified purchase).

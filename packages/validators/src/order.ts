@@ -1,7 +1,13 @@
 import { z } from "zod";
 import { orderAddressSchema } from "./address.js";
 import { idSchema, isoDateTime, paginated, paginationQuery } from "./common.js";
-import { prescriptionBaseSchema, prescriptionSchema } from "./prescription.js";
+import {
+  prescriptionBaseSchema,
+  prescriptionSchema,
+  rejectionNeedsNote,
+  reviewPrescriptionFields,
+} from "./prescription.js";
+import { reviewedLineInput, reviewScanLineSchema } from "./scan.js";
 
 export const ORDER_STATUSES = [
   "pending_payment",
@@ -73,6 +79,8 @@ export const placeOrderInput = z.object({
     .max(500)
     .optional()
     .transform((value) => value || undefined),
+  /** Sends this scanned prescription to the pharmacist with the order. */
+  scanId: idSchema.optional(),
 });
 export type PlaceOrderInput = z.input<typeof placeOrderInput>;
 
@@ -201,6 +209,12 @@ export type SellerOrder = z.output<typeof sellerOrderSchema>;
 export const sellerOrderListSchema = paginated(sellerOrderSchema);
 export type SellerOrderList = z.output<typeof sellerOrderListSchema>;
 
+/** A review decision, with the pharmacist's corrections when the file was scanned. */
+export const reviewPrescriptionInput = reviewPrescriptionFields
+  .extend({ lines: z.array(reviewedLineInput).max(40).optional() })
+  .refine(...rejectionNeedsNote);
+export type ReviewPrescriptionInput = z.input<typeof reviewPrescriptionInput>;
+
 /** A prescription in the review queue, with the order it belongs to. */
 export const prescriptionReviewItemSchema = prescriptionBaseSchema.extend({
   order: z.object({
@@ -209,8 +223,19 @@ export const prescriptionReviewItemSchema = prescriptionBaseSchema.extend({
     createdAt: isoDateTime,
     customer: personSchema,
     /** The items the prescription has to cover. */
-    rxItems: z.array(z.object({ productName: z.string(), quantity: z.int() })),
+    rxItems: z.array(
+      z.object({
+        productName: z.string(),
+        quantity: z.int(),
+        /** Whether a scanned line matches it; null when the file wasn't scanned. */
+        onPrescription: z.boolean().nullable(),
+      }),
+    ),
   }),
+  /** What the reader saw, when the customer scanned the prescription. */
+  scan: z
+    .object({ reader: z.string().nullable(), lines: z.array(reviewScanLineSchema) })
+    .nullable(),
   reviewer: z.object({ id: z.string(), name: z.string() }).nullable(),
 });
 export type PrescriptionReviewItem = z.output<typeof prescriptionReviewItemSchema>;

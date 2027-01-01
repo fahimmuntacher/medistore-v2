@@ -78,7 +78,7 @@ export class OrdersService {
    */
   async place(
     userId: string,
-    input: { addressId: string; note?: string | undefined },
+    input: { addressId: string; note?: string | undefined; scanId?: string | undefined },
   ): Promise<Order> {
     const address = await this.addresses.get(userId, input.addressId);
     const { shipping } = await this.settings.get();
@@ -147,6 +147,9 @@ export class OrdersService {
       // Orders with Rx items wait for an approved prescription before sellers see them.
       const needsPrescription = items.some((item) => item.requiresPrescription);
 
+      const scan =
+        needsPrescription && input.scanId ? await usableScan(tx, userId, input.scanId) : null;
+
       return tx.order.create({
         data: {
           number: newOrderNumber(),
@@ -157,6 +160,20 @@ export class OrdersService {
           shippingAddress,
           note: input.note ?? null,
           items: { create: items },
+          ...(scan
+            ? {
+                prescriptions: {
+                  create: {
+                    customerId: userId,
+                    scanId: scan.id,
+                    key: scan.key,
+                    fileName: scan.fileName,
+                    contentType: scan.contentType,
+                    size: scan.size,
+                  },
+                },
+              }
+            : {}),
         },
         include: orderInclude,
       });
@@ -515,4 +532,15 @@ function toSummary(row: SummaryRow): OrderSummary {
     customer: row.customer,
     createdAt: row.createdAt,
   };
+}
+
+/** The customer's own finished scan, if it hasn't been sent with another order. */
+async function usableScan(tx: Prisma.TransactionClient, customerId: string, id: string) {
+  const scan = await tx.prescriptionScan.findFirst({
+    where: { id, customerId, status: "ready", prescription: null },
+  });
+  if (!scan) {
+    throw new ConflictException("That scanned prescription can't be used. Order without it.");
+  }
+  return scan;
 }

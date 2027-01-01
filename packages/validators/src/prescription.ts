@@ -53,22 +53,25 @@ export const submitPrescriptionInput = z.object({
 });
 export type SubmitPrescriptionInput = z.infer<typeof submitPrescriptionInput>;
 
-export const reviewPrescriptionInput = z
-  .object({
-    decision: z.enum(["approve", "reject"]),
-    /** Shown to the customer. Required when rejecting, so they know what to fix. */
-    note: z
-      .string()
-      .trim()
-      .max(500)
-      .optional()
-      .transform((value) => value || undefined),
-  })
-  .refine((value) => value.decision === "approve" || value.note !== undefined, {
-    message: "Tell the customer why the prescription was rejected",
-    path: ["note"],
-  });
-export type ReviewPrescriptionInput = z.input<typeof reviewPrescriptionInput>;
+export const reviewPrescriptionFields = z.object({
+  decision: z.enum(["approve", "reject"]),
+  /** Shown to the customer. Required when rejecting, so they know what to fix. */
+  note: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((value) => value || undefined),
+});
+
+/** Arguments for `.refine()` on a schema with the fields above. */
+export const rejectionNeedsNote: [
+  (value: { decision: "approve" | "reject"; note?: string | undefined }) => boolean,
+  { message: string; path: string[] },
+] = [
+  (value) => value.decision === "approve" || value.note !== undefined,
+  { message: "Tell the customer why the prescription was rejected", path: ["note"] },
+];
 
 // ─── Queries ─────────────────────────────────────────────────────────────────
 
