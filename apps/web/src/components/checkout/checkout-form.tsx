@@ -3,13 +3,14 @@
 import { Alert, AlertDescription } from "@medistore/ui/components/alert";
 import { Button } from "@medistore/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@medistore/ui/components/card";
+import { Checkbox } from "@medistore/ui/components/checkbox";
 import { Label } from "@medistore/ui/components/label";
 import { RadioGroup, RadioGroupItem } from "@medistore/ui/components/radio-group";
 import { Skeleton } from "@medistore/ui/components/skeleton";
 import { Spinner } from "@medistore/ui/components/spinner";
 import { Textarea } from "@medistore/ui/components/textarea";
 import { formatMoney } from "@medistore/validators";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Banknote, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,12 +25,28 @@ import { formatAddress } from "@/lib/format";
 export function CheckoutForm() {
   const router = useRouter();
   const noteId = useId();
+  const scanFieldId = useId();
   const cart = useCart();
   const addresses = useAddresses();
   const resetCart = useResetCart();
   const [chosen, setChosen] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [adding, setAdding] = useState(false);
+  const [sendScan, setSendScan] = useState(true);
+
+  const needsPrescription =
+    cart.data?.items.some((line) => line.product.requiresPrescription) ?? false;
+  const scans = useQuery({
+    queryKey: ["prescription-scans"],
+    queryFn: async () => (await api.GET("/api/v1/prescription-scans")).data?.items ?? [],
+    enabled: needsPrescription,
+    // A scan is used up by an order, so never offer one from an earlier checkout.
+    gcTime: 0,
+  });
+  // The newest scan, if it was read and hasn't gone out with another order.
+  const newest = scans.data?.[0];
+  const scan =
+    needsPrescription && newest?.status === "ready" && !newest.orderNumber ? newest : null;
 
   const fallback = addresses.data?.find((a) => a.isDefault)?.id ?? addresses.data?.[0]?.id;
   const addressId = chosen ?? fallback ?? null;
@@ -38,7 +55,12 @@ export function CheckoutForm() {
     mutationFn: async () => {
       if (!addressId) throw new Error("Choose a delivery address");
       const { data, error } = await api.POST("/api/v1/orders", {
-        body: { addressId, paymentMethod: "cod", note: note.trim() || undefined },
+        body: {
+          addressId,
+          paymentMethod: "cod",
+          note: note.trim() || undefined,
+          scanId: scan && sendScan ? scan.id : undefined,
+        },
       });
       if (!data) throw new Error(apiErrorMessage(error, "Could not place your order"));
       return data;
@@ -136,7 +158,30 @@ export function CheckoutForm() {
                 </p>
               </div>
             </div>
-            {data.items.some((line) => line.product.requiresPrescription) ? (
+            {scan ? (
+              <div className="mt-3 flex items-start gap-3 rounded-md border p-3 text-sm">
+                <Checkbox
+                  id={scanFieldId}
+                  className="mt-0.5"
+                  checked={sendScan}
+                  onCheckedChange={(checked) => setSendScan(checked === true)}
+                />
+                <div>
+                  <Label htmlFor={scanFieldId}>
+                    Send my scanned prescription to the pharmacist
+                  </Label>
+                  <a
+                    href={`/api/v1/prescription-scans/${scan.id}/file`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block break-all text-primary hover:underline"
+                  >
+                    {scan.fileName}
+                  </a>
+                </div>
+              </div>
+            ) : null}
+            {needsPrescription && !(scan && sendScan) ? (
               <p className="mt-3 text-muted-foreground text-sm">
                 Your cart has prescription items. After you place the order, upload your
                 prescription on the order page. A pharmacist checks it before the order is prepared.
@@ -191,7 +236,13 @@ export function CheckoutForm() {
           <Button
             className="w-full"
             size="lg"
-            disabled={!data.canCheckout || !addressId || place.isPending || place.isSuccess}
+            disabled={
+              !data.canCheckout ||
+              !addressId ||
+              place.isPending ||
+              place.isSuccess ||
+              (needsPrescription && scans.isPending)
+            }
             onClick={() => place.mutate()}
           >
             {place.isPending || place.isSuccess ? <Spinner /> : null} Place order

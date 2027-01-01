@@ -6,11 +6,12 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@medistore/ui/components/empty";
-import { FileCheck } from "lucide-react";
+import { FileCheck, ScanText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PrescriptionCard } from "@/components/orders/prescription-card";
+import { RecentScans } from "@/components/scan/recent-scans";
 import { userApi } from "@/lib/api-server";
 import { requireRole } from "@/lib/session";
 
@@ -20,9 +21,10 @@ export const metadata: Metadata = { title: "Prescriptions" };
 export default async function AccountPrescriptionsPage() {
   await requireRole("any", "/account/prescriptions");
   const api = await userApi();
-  const { data: list } = await api.GET("/api/v1/orders", {
-    params: { query: { status: "awaiting_rx", limit: 20 } },
-  });
+  const [{ data: list }, { data: scans }] = await Promise.all([
+    api.GET("/api/v1/orders", { params: { query: { status: "awaiting_rx", limit: 20 } } }),
+    api.GET("/api/v1/prescription-scans"),
+  ]);
   const orders = await Promise.all(
     (list?.items ?? []).map(
       async (summary) =>
@@ -40,6 +42,13 @@ export default async function AccountPrescriptionsPage() {
       <PageHeader
         title="Prescriptions"
         description="Orders with prescription medicines wait here until a pharmacist approves your prescription."
+        actions={
+          <Button asChild>
+            <Link href="/account/prescriptions/scan">
+              <ScanText /> Scan prescription
+            </Link>
+          </Button>
+        }
       />
       {waiting.length === 0 ? (
         <Empty className="border bg-card">
@@ -49,7 +58,8 @@ export default async function AccountPrescriptionsPage() {
             </EmptyMedia>
             <EmptyTitle>Nothing needs a prescription</EmptyTitle>
             <EmptyDescription>
-              When you order a medicine marked Rx, you upload the prescription here after checkout.
+              Scan a prescription to find its medicines, or order a medicine marked Rx and upload
+              the prescription here.
             </EmptyDescription>
           </EmptyHeader>
           <Button variant="outline" asChild>
@@ -82,6 +92,7 @@ export default async function AccountPrescriptionsPage() {
           ))}
         </div>
       )}
+      <RecentScans scans={scans?.items ?? []} />
     </div>
   );
 }

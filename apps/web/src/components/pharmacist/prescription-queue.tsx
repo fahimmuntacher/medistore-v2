@@ -1,6 +1,7 @@
 "use client";
 
 import type { components } from "@medistore/api-client";
+import { Badge } from "@medistore/ui/components/badge";
 import { Button } from "@medistore/ui/components/button";
 import {
   Dialog,
@@ -27,13 +28,14 @@ import {
   type PrescriptionStatus,
 } from "@medistore/validators";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ExternalLink, ScanText, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { PrescriptionBadge } from "@/components/orders/prescription-card";
+import { type ReviewDecision, ScanReviewDialog } from "@/components/pharmacist/scan-review-dialog";
 import { api, apiErrorMessage } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 
@@ -50,6 +52,7 @@ export function PrescriptionQueue({ canOpenOrders }: { canOpenOrders: boolean })
     page: parseAsInteger.withDefault(1),
   });
   const [rejecting, setRejecting] = useState<Item | null>(null);
+  const [checking, setChecking] = useState<Item | null>(null);
 
   const queue = useQuery({
     queryKey: ["prescriptions", { status, page }],
@@ -64,10 +67,10 @@ export function PrescriptionQueue({ canOpenOrders }: { canOpenOrders: boolean })
   });
 
   const review = useMutation({
-    mutationFn: async (input: { id: string; decision: "approve" | "reject"; note?: string }) => {
+    mutationFn: async (input: { id: string } & ReviewDecision) => {
       const { data, error } = await api.POST("/api/v1/prescriptions/{id}/review", {
         params: { path: { id: input.id } },
-        body: { decision: input.decision, note: input.note },
+        body: { decision: input.decision, note: input.note, lines: input.lines },
       });
       if (!data) throw new Error(apiErrorMessage(error, "Could not save the review"));
       return data;
@@ -77,6 +80,7 @@ export function PrescriptionQueue({ canOpenOrders }: { canOpenOrders: boolean })
         `Order ${data.order.number}: prescription ${data.status === "approved" ? "approved" : "rejected"}`,
       );
       setRejecting(null);
+      setChecking(null);
       await queryClient.invalidateQueries({ queryKey: ["prescriptions"] });
       // The counts above the queue are rendered on the server.
       router.refresh();
@@ -176,6 +180,11 @@ export function PrescriptionQueue({ canOpenOrders }: { canOpenOrders: boolean })
                     {item.order.rxItems.map((rx) => (
                       <li key={rx.productName}>
                         {rx.quantity} × {rx.productName}
+                        {rx.onPrescription === false ? (
+                          <Badge variant="warning" className="ml-2">
+                            Not on prescription
+                          </Badge>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
@@ -202,7 +211,11 @@ export function PrescriptionQueue({ canOpenOrders }: { canOpenOrders: boolean })
                         <ExternalLink /> Open file
                       </a>
                     </Button>
-                    {item.status === "pending" ? (
+                    {item.status === "pending" && item.scan ? (
+                      <Button size="sm" onClick={() => setChecking(item)}>
+                        <ScanText /> Check and decide
+                      </Button>
+                    ) : item.status === "pending" ? (
                       <>
                         <Button
                           size="sm"
@@ -257,6 +270,15 @@ export function PrescriptionQueue({ canOpenOrders }: { canOpenOrders: boolean })
         </div>
       ) : null}
 
+      {checking ? (
+        <ScanReviewDialog
+          key={checking.id}
+          item={checking}
+          pending={review.isPending}
+          onClose={() => setChecking(null)}
+          onDecide={(decision) => review.mutate({ id: checking.id, ...decision })}
+        />
+      ) : null}
       <RejectDialog
         item={rejecting}
         pending={review.isPending}

@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@medistore/ui/componen
 import { Spinner } from "@medistore/ui/components/spinner";
 import { cn } from "@medistore/ui/lib/utils";
 import {
-  MAX_PRESCRIPTION_BYTES,
   PRESCRIPTION_CONTENT_TYPES,
   PRESCRIPTION_STATUS_LABELS,
   type PrescriptionContentType,
@@ -18,6 +17,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, apiErrorMessage } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
+import { prescriptionFileProblem, putFile } from "@/lib/prescription-file";
 import type { Order } from "@/lib/types";
 
 const TONE: Record<PrescriptionStatus, string> = {
@@ -109,12 +109,9 @@ function PrescriptionUpload({ number, again }: { number: string; again: boolean 
   const [busy, setBusy] = useState(false);
 
   async function upload(file: File) {
-    if (!PRESCRIPTION_CONTENT_TYPES.includes(file.type as PrescriptionContentType)) {
-      toast.error("Use a JPEG, PNG or WebP photo, or a PDF");
-      return;
-    }
-    if (file.size > MAX_PRESCRIPTION_BYTES) {
-      toast.error("Prescriptions must be 10 MB or smaller");
+    const problem = prescriptionFileProblem(file);
+    if (problem) {
+      toast.error(problem);
       return;
     }
     setBusy(true);
@@ -125,12 +122,7 @@ function PrescriptionUpload({ number, again }: { number: string; again: boolean 
         body: { contentType: file.type as PrescriptionContentType, size: file.size },
       });
       if (!presign.data) throw new Error(apiErrorMessage(presign.error, "Upload failed"));
-      const put = await fetch(presign.data.uploadUrl, {
-        method: "PUT",
-        headers: presign.data.headers,
-        body: file,
-      });
-      if (!put.ok) throw new Error(`Upload failed (${put.status})`);
+      await putFile(presign.data, file);
       const submitted = await api.POST("/api/v1/orders/{number}/prescription", {
         ...path,
         body: { key: presign.data.key, fileName: file.name },

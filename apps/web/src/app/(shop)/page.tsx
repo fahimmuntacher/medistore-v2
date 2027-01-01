@@ -1,6 +1,6 @@
 import { Button } from "@medistore/ui/components/button";
 import { Input } from "@medistore/ui/components/input";
-import { BadgeCheck, FileUp, LayoutGrid, Search, ShieldCheck, Truck } from "lucide-react";
+import { BadgeCheck, LayoutGrid, ScanText, Search, ShieldCheck, Truck } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
@@ -31,8 +31,8 @@ const TRUST = [
 ];
 
 const RX_STEPS = [
-  "Add your medicines and place the order.",
-  "Upload a photo of the prescription.",
+  "Upload a photo and we read the medicines.",
+  "Check the matches and order the ones you want.",
   "A pharmacist approves it and the pharmacy ships.",
 ];
 
@@ -77,7 +77,7 @@ export default async function HomePage() {
           </div>
 
           <div className="rounded-lg border border-brand-border p-5">
-            <h2 className="font-semibold text-lg">Ordering with a prescription</h2>
+            <h2 className="font-semibold text-lg">Have a prescription? Scan it</h2>
             <ol className="mt-3 space-y-2.5 text-brand-muted">
               {RX_STEPS.map((step, index) => (
                 <li key={step} className="flex gap-3">
@@ -93,8 +93,8 @@ export default async function HomePage() {
                 asChild
                 className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
               >
-                <Link href="/account/prescriptions">
-                  <FileUp /> Upload prescription
+                <Link href="/account/prescriptions/scan">
+                  <ScanText /> Scan prescription
                 </Link>
               </Button>
               <Link

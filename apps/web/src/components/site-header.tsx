@@ -1,6 +1,6 @@
 import { buttonVariants } from "@medistore/ui/components/button";
 import { cn } from "@medistore/ui/lib/utils";
-import { FileUp } from "lucide-react";
+import { ScanText } from "lucide-react";
 import Link from "next/link";
 import { getMenus } from "@/lib/site";
 import { CartButton } from "./cart/cart-button";
@@ -30,10 +30,10 @@ export async function SiteHeader() {
         <HeaderSearch className="hidden max-w-md flex-1 lg:block" />
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <Link
-            href="/account/prescriptions"
+            href="/account/prescriptions/scan"
             className={cn(buttonVariants({ variant: "outline" }), "hidden lg:inline-flex")}
           >
-            <FileUp /> Upload prescription
+            <ScanText /> Scan prescription
           </Link>
           <ThemeToggle />
           <CartButton />
