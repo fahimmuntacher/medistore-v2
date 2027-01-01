@@ -56,6 +56,27 @@ describe("suggestedProduct", () => {
     expect(suggestedProduct(candidates)).toBeNull();
   });
 
+  it("never offers a look-alike generic, even when the real one isn't sold", () => {
+    const esomeprazole = row("sergel", "Sergel", "Esomeprazole", "20 mg", "capsule");
+    const written = line("Omeprazole", "20 mg", "capsule");
+    expect(rankProducts(written, [esomeprazole])).toEqual([]);
+    expect(rankProducts(written, [...CATALOG, esomeprazole]).map((c) => c.productId)).toEqual([
+      "losectil",
+      "seclo",
+    ]);
+    // One slip in a generic name is still understood.
+    expect(
+      rankProducts(line("Omeprazol", "20 mg", "capsule"), [...CATALOG, esomeprazole]),
+    ).toHaveLength(2);
+  });
+
+  it("drops look-alike brands once the name is known exactly", () => {
+    const lookalike = row("napo", "Napo", "Something else", "500 mg");
+    expect(suggestedProduct(rankProducts(line("Napa", "500 mg"), [...CATALOG, lookalike]))).toBe(
+      "napa",
+    );
+  });
+
   it("doesn't force a match for an unknown medicine", () => {
     expect(rankProducts(line("Zyrolin", "4 mg"), CATALOG)).toEqual([]);
   });

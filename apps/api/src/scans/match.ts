@@ -40,14 +40,18 @@ const STRONG_SCORE = 0.7;
 /** The best match must beat the next by this much to be suggested. */
 const CLEAR_LEAD = 0.05;
 const WRONG_FORM_PENALTY = 0.15;
+/**
+ * Different drugs have look-alike generic names (omeprazole and esomeprazole are 83%
+ * alike), so a generic name has to be almost exact where a brand name may be misread.
+ */
+const MIN_GENERIC_SIMILARITY = 0.9;
 
 export function rankProducts(line: WrittenLine, rows: CatalogRow[]): Candidate[] {
-  return rows
-    .map((row) => {
-      const name = Math.max(
-        nameSimilarity(line.name, row.name),
-        nameSimilarity(line.name, row.genericName),
-      );
+  const named = rows.map((row) => ({ row, name: productSimilarity(line.name, row) }));
+  // A name we know exactly was read correctly, so its look-alikes aren't options.
+  const exact = named.filter(({ name }) => name === 1);
+  return (exact.length > 0 ? exact : named)
+    .map(({ row, name }) => {
       const wrongForm = line.dosageForm !== null && line.dosageForm !== row.dosageForm;
       return {
         productId: row.id,
@@ -63,6 +67,14 @@ export function rankProducts(line: WrittenLine, rows: CatalogRow[]): Candidate[]
         a.productId.localeCompare(b.productId),
     )
     .slice(0, MAX_CANDIDATES);
+}
+
+function productSimilarity(written: string, row: CatalogRow): number {
+  const generic = nameSimilarity(written, row.genericName);
+  return Math.max(
+    nameSimilarity(written, row.name),
+    generic >= MIN_GENERIC_SIMILARITY ? generic : 0,
+  );
 }
 
 /** Close enough to treat as what was prescribed: the same name and the same strength. */

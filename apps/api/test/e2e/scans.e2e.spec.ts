@@ -1,5 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockInstance,
+  vi,
+} from "vitest";
 import {
   ReaderService,
   type Reading,
@@ -29,7 +38,7 @@ describe("prescription scans", () => {
   let medicine: { id: string; name: string };
   let other: { id: string };
   let customer: { cookie: string; user: { id: string } };
-  let read: ReturnType<typeof vi.spyOn<ReaderService, "read">>;
+  let read: MockInstance<ReaderService["read"]>;
 
   const as = (cookie: string) => ({
     get: (path: string) => ctx.http().get(`/api/v1${path}`).set("Cookie", cookie),
