@@ -1,0 +1,37 @@
+[project]
+name = "medistore-ai"
+version = "0.1.0"
+description = "Reads prescription photos into structured lines for MediStore"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.6,<3",
+  "uvicorn>=0.32,<1",
+]
+
+[project.optional-dependencies]
+dev = ["httpx>=0.27", "mypy>=1.13", "pillow>=11", "pytest>=8.3", "ruff>=0.8"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["medistore_ai"]
+
+[tool.setuptools.package-data]
+medistore_ai = ["samples/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+packages = ["medistore_ai"]

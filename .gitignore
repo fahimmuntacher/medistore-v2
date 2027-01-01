@@ -11,3 +11,11 @@ generated
 !.env.example
 *.log
 .DS_Store
+
+# Python (apps/ai)
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+.mypy_cache
+*.egg-info

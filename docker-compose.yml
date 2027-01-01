@@ -51,6 +51,15 @@ services:
       - "1025:1025"
       - "8025:8025"
 
+  # Reads prescription photos (apps/ai). Only the API calls it.
+  ai:
+    build: ./apps/ai
+    environment:
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-medistore-dev-service-token}
+      AI_SERVICE_READER: demo
+    ports:
+      - "127.0.0.1:8100:8100"
+
 volumes:
   pgdata:
   redisdata:

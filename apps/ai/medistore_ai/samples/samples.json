@@ -1,0 +1,100 @@
+[
+  {
+    "file": "fever-and-cold.png",
+    "sha256": "d03d7851d36dd9dc2d3c508d0b3cb99472dec1fe30b58e4c58e5cb866b5da034",
+    "lines": [
+      {
+        "rawText": "Tab. Napa 500 mg, 1 + 1 + 1, after food, 5 days",
+        "name": "Napa",
+        "strength": "500 mg",
+        "dosageForm": "tablet",
+        "directions": "1 + 1 + 1, after food, 5 days",
+        "confidence": 0.97
+      },
+      {
+        "rawText": "Tab. Alatrol 10 mg, 0 + 0 + 1, 7 days",
+        "name": "Alatrol",
+        "strength": "10 mg",
+        "dosageForm": "tablet",
+        "directions": "0 + 0 + 1, 7 days",
+        "confidence": 0.95
+      },
+      {
+        "rawText": "Antazol 0.1% nasal drops, 2 drops, twice daily",
+        "name": "Antazol",
+        "strength": "0.1%",
+        "dosageForm": "drops",
+        "directions": "2 drops, twice daily",
+        "confidence": 0.91
+      }
+    ]
+  },
+  {
+    "file": "blood-pressure.png",
+    "sha256": "89adf873f71442d5b57622f53b4f1670adf30665cbd6d693eafa87e14bafe3fa",
+    "lines": [
+      {
+        "rawText": "Tab. Amdocal 5 mg, 0 + 0 + 1, continue",
+        "name": "Amdocl",
+        "strength": "5mg",
+        "dosageForm": "tablet",
+        "directions": "0 + 0 + 1, continue",
+        "confidence": 0.84
+      },
+      {
+        "rawText": "Tab. Osartil 50 mg, 1 + 0 + 0, continue",
+        "name": "Osartil",
+        "strength": "50",
+        "dosageForm": "tablet",
+        "directions": "1 + 0 + 0, continue",
+        "confidence": 0.9
+      },
+      {
+        "rawText": "Tab. Atova 10 mg, 0 + 0 + 1, at night",
+        "name": "Atova",
+        "strength": "10 mg",
+        "dosageForm": "tablet",
+        "directions": "0 + 0 + 1, at night",
+        "confidence": 0.58
+      }
+    ]
+  },
+  {
+    "file": "infection.png",
+    "sha256": "acd6b5b8fdd38ec1ac35c7398b36422fd46b68a3884d71290c160190cf2a94df",
+    "lines": [
+      {
+        "rawText": "Cap. Moxacil 500 mg, 1 + 1 + 1, 7 days",
+        "name": "Moxacil",
+        "strength": "500 mg",
+        "dosageForm": "capsule",
+        "directions": "1 + 1 + 1, 7 days",
+        "confidence": 0.93
+      },
+      {
+        "rawText": "Tab. Napa 500 mg, 1 + 1 + 1, if fever",
+        "name": "Npa",
+        "strength": "500 mg",
+        "dosageForm": "tablet",
+        "directions": "1 + 1 + 1, if fever",
+        "confidence": 0.79
+      },
+      {
+        "rawText": "Cap. Omeprazole 20 mg, 1 + 0 + 1, before food",
+        "name": "Omeprazole",
+        "strength": "20 mg",
+        "dosageForm": "capsule",
+        "directions": "1 + 0 + 1, before food",
+        "confidence": 0.9
+      },
+      {
+        "rawText": "Tab. Zyrolin 4 mg, 0 + 0 + 1",
+        "name": "Zyrolin",
+        "strength": "4 mg",
+        "dosageForm": "tablet",
+        "directions": "0 + 0 + 1",
+        "confidence": 0.44
+      }
+    ]
+  }
+]
