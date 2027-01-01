@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Outfit } from "next/font/google";
+import { Anek_Bangla } from "next/font/google";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
+// Its Bengali subset carries the taka sign (৳), so prices are set in one typeface.
+const anek = Anek_Bangla({ subsets: ["latin", "bengali"], variable: "--font-anek" });
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={outfit.variable} suppressHydrationWarning>
+    <html lang="en" className={anek.variable} suppressHydrationWarning>
       <body className="min-h-dvh font-sans antialiased">
         <Providers>{children}</Providers>
       </body>

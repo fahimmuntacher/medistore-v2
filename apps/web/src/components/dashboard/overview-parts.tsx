@@ -60,7 +60,7 @@ export function StatTile({
     <Card
       className={cn(
         "h-full gap-1 py-4",
-        href && "transition-shadow hover:shadow-md",
+        href && "transition-colors hover:border-primary",
         tone === "attention" && "border-amber-500/40",
       )}
     >
@@ -71,22 +71,19 @@ export function StatTile({
           {hint ? <p className="text-muted-foreground text-xs">{hint}</p> : null}
         </div>
         {Icon ? (
-          <span
+          <Icon
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-lg",
-              tone === "attention"
-                ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
-                : "bg-primary/10 text-primary",
+              "mt-0.5 size-4 shrink-0",
+              tone === "attention" ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground",
             )}
-          >
-            <Icon className="size-4" aria-hidden />
-          </span>
+            aria-hidden
+          />
         ) : null}
       </CardContent>
     </Card>
   );
   return href ? (
-    <Link href={href} className="rounded-xl focus-visible:outline-2 focus-visible:outline-ring">
+    <Link href={href} className="rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
       {body}
     </Link>
   ) : (
@@ -109,7 +106,7 @@ export function StatusPipeline({
   return (
     <nav
       aria-label="Orders by status"
-      className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
+      className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-3 lg:grid-cols-6"
     >
       {PIPELINE.map((status) => {
         const count = byStatus.get(status) ?? 0;
@@ -118,8 +115,8 @@ export function StatusPipeline({
             key={status}
             href={href(status)}
             className={cn(
-              "rounded-lg border bg-card px-3 py-2 transition-colors hover:border-primary",
-              status === "awaiting_rx" && count > 0 && "border-amber-500/50",
+              "bg-card px-4 py-3 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2",
+              status === "awaiting_rx" && count > 0 && "text-amber-700 dark:text-amber-300",
             )}
           >
             <span className="block font-semibold text-lg tabular-nums">{count}</span>
@@ -141,38 +138,6 @@ const PIPELINE: OrderStatus[] = [
   "delivered",
   "cancelled",
 ];
-
-/** Horizontal bars with the value at the tip; one hue, longest first. */
-export function BarList({
-  rows,
-  formatValue = String,
-}: {
-  rows: { label: string; value: number }[];
-  formatValue?: (value: number) => string;
-}) {
-  const max = Math.max(1, ...rows.map((row) => row.value));
-  if (rows.length === 0) return <p className="text-muted-foreground text-sm">Nothing yet.</p>;
-  return (
-    <ul className="space-y-3">
-      {rows.map((row) => (
-        <li key={row.label} className="space-y-1">
-          <p className="text-sm">{row.label}</p>
-          <div className="flex items-center gap-2">
-            <div className="h-2.5 min-w-0 flex-1">
-              <div
-                className="h-full rounded-r bg-viz-series"
-                style={{ width: `${(row.value / max) * 100}%`, minWidth: 2 }}
-              />
-            </div>
-            <span className="w-16 shrink-0 text-right text-muted-foreground text-xs tabular-nums">
-              {formatValue(row.value)}
-            </span>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 export function TopProductsCard({
   products,

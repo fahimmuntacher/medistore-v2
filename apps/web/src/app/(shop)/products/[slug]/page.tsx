@@ -105,14 +105,15 @@ export default async function ProductPage({ params }: Props) {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="grid gap-10 md:grid-cols-2">
+      <div className="grid items-start gap-8 md:grid-cols-2 lg:gap-12">
         <div className="space-y-3">
           <ProductImage
             url={cover?.url}
+            form={product.dosageForm}
             alt={cover?.alt ?? product.name}
             sizes="(min-width: 768px) 50vw, 100vw"
             preload
-            className="border"
+            className={cover ? "border" : "aspect-4/3"}
           />
           {rest.length > 0 ? (
             <div className="grid grid-cols-4 gap-3">
@@ -133,7 +134,7 @@ export default async function ProductPage({ params }: Props) {
           <div className="space-y-2">
             <div className="flex flex-wrap gap-2">
               {product.requiresPrescription ? (
-                <Badge variant="secondary">
+                <Badge variant="warning">
                   <FileText /> Prescription required
                 </Badge>
               ) : (
@@ -153,9 +154,11 @@ export default async function ProductPage({ params }: Props) {
             <p className="text-sm">
               by <span className="font-medium">{product.manufacturer}</span>
             </p>
-            <a href="#reviews" className="inline-block hover:underline">
-              <RatingBadge average={product.rating.average} count={product.rating.count} />
-            </a>
+            {product.rating.count > 0 ? (
+              <a href="#reviews" className="inline-block hover:underline">
+                <RatingBadge average={product.rating.average} count={product.rating.count} />
+              </a>
+            ) : null}
           </div>
 
           <Price
@@ -164,7 +167,11 @@ export default async function ProductPage({ params }: Props) {
             className="text-2xl"
           />
 
-          <p className={inStock ? "text-primary text-sm" : "text-destructive text-sm"}>
+          <p
+            className={
+              inStock ? "font-medium text-primary text-sm" : "font-medium text-destructive text-sm"
+            }
+          >
             {inStock ? `In stock (${product.stock} available)` : "Out of stock"}
           </p>
 
@@ -187,7 +194,7 @@ export default async function ProductPage({ params }: Props) {
             </div>
           </section>
 
-          <p className="rounded-md border border-dashed p-3 text-muted-foreground text-xs">
+          <p className="border-l-2 pl-3 text-muted-foreground text-sm">
             This information is not medical advice. Read the leaflet, and ask a pharmacist or doctor
             before use.
           </p>

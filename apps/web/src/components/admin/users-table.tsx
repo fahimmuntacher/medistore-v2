@@ -230,10 +230,10 @@ export function UsersTable({ currentUserId }: { currentUserId: string }) {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
-                      {user.banned ? <Badge variant="destructive">Banned</Badge> : null}
+                      {user.banned ? <Badge variant="danger">Banned</Badge> : null}
                       {user.emailVerified ? null : <Badge variant="outline">Unverified</Badge>}
                       {!user.banned && user.emailVerified ? (
-                        <Badge variant="secondary">Active</Badge>
+                        <Badge variant="success">Active</Badge>
                       ) : null}
                     </div>
                   </TableCell>

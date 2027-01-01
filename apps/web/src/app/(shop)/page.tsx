@@ -1,14 +1,6 @@
 import { Button } from "@medistore/ui/components/button";
 import { Input } from "@medistore/ui/components/input";
-import {
-  ArrowRight,
-  BadgeCheck,
-  FileUp,
-  PackageSearch,
-  Search,
-  ShieldCheck,
-  Truck,
-} from "lucide-react";
+import { BadgeCheck, FileUp, LayoutGrid, Search, ShieldCheck, Truck } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
@@ -38,132 +30,126 @@ const TRUST = [
   { icon: Truck, title: "Fast delivery", text: "Same-day delivery in Dhaka city." },
 ];
 
+const RX_STEPS = [
+  "Add your medicines and place the order.",
+  "Upload a photo of the prescription.",
+  "A pharmacist approves it and the pharmacy ships.",
+];
+
+const ALL_CATEGORIES = { id: "all", slug: null, icon: null, name: "All medicines" };
+
 export default async function HomePage() {
   const { categories, latest, otc } = await loadHome();
 
   return (
     <>
-      <section className="border-b bg-gradient-to-b from-primary/10 to-background">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 md:py-16 lg:grid-cols-[1fr_22rem]">
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <h1 className="font-semibold text-3xl tracking-tight sm:text-5xl">
-                Find your medicine in seconds.
-              </h1>
-              <p className="max-w-prose text-lg text-muted-foreground">
-                Search by brand or generic name across licensed pharmacies in Bangladesh, and get it
-                delivered.
-              </p>
-            </div>
-            <Form action="/shop" role="search" className="flex max-w-2xl gap-2">
-              <div className="relative flex-1">
+      <section className="bg-brand text-brand-foreground">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 md:py-16 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
+          <div>
+            <h1 className="max-w-xl text-balance font-semibold text-4xl leading-[1.1] tracking-tight sm:text-5xl">
+              Find your medicine by brand or generic name
+            </h1>
+            <p className="mt-4 max-w-prose text-brand-muted text-lg">
+              Order from licensed pharmacies across Bangladesh and get it delivered.
+            </p>
+            <Form
+              action="/shop"
+              role="search"
+              className="mt-8 flex max-w-2xl gap-1 rounded-lg bg-card p-1.5 text-foreground dark:ring-1 dark:ring-input focus-within:outline-2 focus-within:outline-sidebar-primary focus-within:outline-offset-2"
+            >
+              <div className="relative min-w-0 flex-1">
                 <Search
-                  className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-4 size-5 text-muted-foreground"
+                  className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-3 size-5 text-muted-foreground"
                   aria-hidden
                 />
                 <Input
                   name="q"
                   type="search"
-                  placeholder="Napa, paracetamol, omeprazole…"
+                  placeholder="Try Napa or paracetamol"
                   aria-label="Search medicines"
-                  className="h-12 rounded-xl bg-background pl-12 text-base"
+                  className="h-11 border-0 bg-transparent pl-11 text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
                 />
               </div>
-              <Button type="submit" size="lg" className="h-12 rounded-xl px-6">
+              <Button type="submit" size="lg" className="h-11 px-5 sm:px-7">
                 Search
               </Button>
             </Form>
-            {categories.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                <span className="py-1 text-muted-foreground text-sm">Popular:</span>
-                {categories.slice(0, 6).map((category) => (
-                  <Link
-                    key={category.id}
-                    href={`/shop?category=${category.slug}`}
-                    className="rounded-full border bg-background px-3 py-1 text-sm transition-colors hover:border-primary hover:text-primary"
-                  >
-                    {category.name}
-                  </Link>
-                ))}
-              </div>
-            ) : null}
           </div>
 
-          <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            <Link
-              href="/account/prescriptions"
-              className="group flex items-start gap-4 rounded-xl border bg-card p-5 transition-shadow hover:shadow-md"
-            >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <FileUp className="size-5" aria-hidden />
-              </span>
-              <span className="space-y-1">
-                <span className="block font-medium group-hover:text-primary">
-                  Upload a prescription
-                </span>
-                <span className="block text-muted-foreground text-sm">
-                  Order Rx medicines, then upload the prescription for a pharmacist to approve.
-                </span>
-              </span>
-            </Link>
-            <Link
-              href="/account/orders"
-              className="group flex items-start gap-4 rounded-xl border bg-card p-5 transition-shadow hover:shadow-md"
-            >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <PackageSearch className="size-5" aria-hidden />
-              </span>
-              <span className="space-y-1">
-                <span className="block font-medium group-hover:text-primary">Track an order</span>
-                <span className="block text-muted-foreground text-sm">
-                  See where your order is and order it again.
-                </span>
-              </span>
-            </Link>
+          <div className="rounded-lg border border-brand-border p-5">
+            <h2 className="font-semibold text-lg">Ordering with a prescription</h2>
+            <ol className="mt-3 space-y-2.5 text-brand-muted">
+              {RX_STEPS.map((step, index) => (
+                <li key={step} className="flex gap-3">
+                  <span className="w-3 shrink-0 font-semibold text-sidebar-primary tabular-nums">
+                    {index + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Button
+                asChild
+                className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+              >
+                <Link href="/account/prescriptions">
+                  <FileUp /> Upload prescription
+                </Link>
+              </Button>
+              <Link
+                href="/account/orders"
+                className="font-medium underline-offset-4 hover:underline"
+              >
+                Track an order
+              </Link>
+            </div>
           </div>
-        </div>
-        <div className="mx-auto max-w-7xl px-4 pb-8">
-          <ul className="grid gap-3 text-sm sm:grid-cols-3">
-            {TRUST.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex items-center gap-3 rounded-xl bg-background/60 p-3">
-                <Icon className="size-5 shrink-0 text-primary" aria-hidden />
-                <span>
-                  <span className="block font-medium">{title}</span>
-                  <span className="text-muted-foreground">{text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
+      <section aria-label="Why MediStore" className="border-b">
+        <ul className="mx-auto grid max-w-7xl gap-4 px-4 py-5 sm:grid-cols-3">
+          {TRUST.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex items-start gap-3">
+              <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+              <span>
+                <span className="block font-semibold">{title}</span>
+                <span className="text-muted-foreground text-sm">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {categories.length > 0 ? (
-        <section className="mx-auto max-w-7xl px-4 py-10">
-          <h2 className="mb-5 font-semibold text-2xl">Shop by category</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/shop?category=${category.slug}`}
-                className="flex items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary hover:text-primary"
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <CategoryIcon name={category.icon} className="size-5 text-primary" />
-                </span>
-                <span className="font-medium text-sm">{category.name}</span>
-              </Link>
-            ))}
+        <section className="mx-auto max-w-7xl px-4 pt-12 pb-6">
+          <h2 className="mb-5 font-semibold text-2xl tracking-tight">Shop by category</h2>
+          {/* Each cell draws its right and bottom rule; the frame clips the outer ones. */}
+          <div className="overflow-hidden rounded-lg border">
+            <div className="-mr-px -mb-px grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+              {[...categories, ALL_CATEGORIES].map((category) => (
+                <Link
+                  key={category.id}
+                  href={category.slug ? `/shop?category=${category.slug}` : "/shop"}
+                  className="focus-visible:-outline-offset-2 flex items-center gap-3 border-r border-b bg-card p-4 font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  {category.slug ? (
+                    <CategoryIcon name={category.icon} className="size-5 shrink-0 text-primary" />
+                  ) : (
+                    <LayoutGrid className="size-5 shrink-0 text-primary" aria-hidden />
+                  )}
+                  <span className="min-w-0 leading-snug">{category.name}</span>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       ) : null}
 
       <ProductRail title="New arrivals" href="/shop?sort=newest" products={latest} />
       {otc.length > 0 ? (
-        <ProductRail
-          title="Everyday essentials, no prescription needed"
-          href="/shop?rx=false"
-          products={otc}
-        />
+        <ProductRail title="No prescription needed" href="/shop?rx=false" products={otc} />
       ) : null}
     </>
   );
@@ -180,12 +166,10 @@ function ProductRail({
 }) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-10">
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <h2 className="font-semibold text-2xl">{title}</h2>
-        <Button variant="link" asChild>
-          <Link href={href}>
-            See all <ArrowRight />
-          </Link>
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <h2 className="font-semibold text-2xl tracking-tight">{title}</h2>
+        <Button variant="link" asChild className="px-0">
+          <Link href={href}>See all</Link>
         </Button>
       </div>
       {products.length > 0 ? (

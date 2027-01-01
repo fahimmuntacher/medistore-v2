@@ -30,6 +30,7 @@ export function CartLines({ cart, onNavigate }: { cart: Cart; onNavigate?: () =>
             <ProductImage
               url={product.image?.url}
               alt=""
+              form={product.dosageForm}
               sizes="64px"
               className="size-16 shrink-0"
             />

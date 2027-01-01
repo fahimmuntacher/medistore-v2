@@ -11,13 +11,13 @@ export function QuickAdd({ productId, name }: { productId: string; name: string 
   return (
     <Button
       size="sm"
-      variant="secondary"
-      className="w-full"
+      variant="outline"
+      className="w-full border-primary/40 text-primary hover:border-primary hover:bg-primary hover:text-primary-foreground"
       disabled={pending}
       onClick={() => add(productId, 1)}
       aria-label={`Add ${name} to cart`}
     >
-      {pending ? <Spinner /> : <Plus />} Add
+      {pending ? <Spinner /> : <Plus />} Add to cart
     </Button>
   );
 }
